@@ -21,6 +21,7 @@
             img.classList.remove('flip-x');
         } else {
             img.classList.toggle('flip-x');
+            if (img._bielle) img._bielle.update();
         }
 
         // L'image a changé : réévaluer la disposition
@@ -137,6 +138,7 @@
         // Empiler si le sprite est déclaré long ou s'il déborde du cadre
         const need = isStackNeeded(img) || (frame.scrollWidth > frame.clientWidth);
         card.classList.toggle('stack', need);
+        if (img._bielle) img._bielle.place();
         if (need) {
             requestAnimationFrame(() => {
                 syncScrollTrack(card, frame);
@@ -153,6 +155,11 @@
             const frame = card.querySelector('.lv-imgframe');
             const img = frame?.querySelector('img');
             if (!img) return;
+            // Roues et bielles animées (js/bielles.js), à la cadence de la planche
+            const B = window.MltcBielles;
+            if (B && (B.find(img.getAttribute('src')) || B.find(img.getAttribute('data-r')))) {
+                img._bielle = B.overlay(img, { play: true, mirrored: () => img.classList.contains('flip-x') });
+            }
             const assess = () => window._lvAssessStack(card);
             if (img.complete) assess(); else img.addEventListener('load', assess, { once: true });
         });
@@ -164,6 +171,32 @@
             hint.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7L3 11L7 15"/><path d="M3 11h18"/><path d="M17 7L21 11L17 15"/></svg> Sur mobile, les images larges peuvent être parcourues au toucher';
             wrap.parentNode.insertBefore(hint, wrap.nextSibling);
         }
+        // Catégories repliables (details.lv-cat) : un lien vers l'une d'elles
+        // l'ouvre, et les sprites qu'elle contient sont réévalués à l'ouverture,
+        // car un cadre replié n'a pas de largeur mesurable.
+        const openFromHash = () => {
+            const id = decodeURIComponent(location.hash.slice(1));
+            const target = id && document.getElementById(id);
+            const details = target && target.closest('details.lv-cat');
+            if (details && !details.open) details.open = true;
+        };
+        document.querySelectorAll('details.lv-cat').forEach(details => {
+            details.addEventListener('toggle', () => {
+                if (details.open) details.querySelectorAll('.lv-engine').forEach(c => window._lvAssessStack(c));
+            });
+        });
+        window.addEventListener('hashchange', openFromHash);
+        // Un clic sur le lien de l'ancre déjà active ne déclenche pas hashchange
+        document.addEventListener('click', e => {
+            const a = e.target.closest && e.target.closest('a[href^="#"]');
+            if (a) setTimeout(() => {
+                const t = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+                const details = t && t.closest('details.lv-cat');
+                if (details && !details.open) details.open = true;
+            }, 0);
+        });
+        openFromHash();
+
         // Recalcul des débordements au redimensionnement
         let resizeTimer;
         window.addEventListener('resize', () => {

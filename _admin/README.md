@@ -124,8 +124,17 @@ avant écriture, même refus si le fichier a changé sur le disque.
   posé sur le quai. Plans, du fond vers l'avant : bâtiment, caténaire, quai
   (tous trois atténués), voie, troisième rail, trains d'arrière-plan, train,
   premier plan. Les opacités sont dans `ALPHA` de `js/compositions.js`.
+- **Chasse-neige** : voie enneigée de `mltc/assets/voies/` (plus haute que
+  la voie, calée sur son bas) devant la tête du train, voie normale derrière ;
+  gerbe faite d'images de `mltc/assets/gerbes/` dessinées pour un train qui
+  roule vers la gauche (retournées vers la droite), enchaînées dans l'ordre, centrée
+  5 px en arrière de la tête du train (`SPRAY_INSET` de `js/compositions.js`),
+  son bas sur le bas de la voie, décalable en x et y. Le menu « Type de gerbe »
+  choisit la famille d'images : classique (`gerbe1.png`...) ou turbine (`gerbe_t1.png`...,
+  placée devant la tête, son bord arrière 20 px dans le train). Un troisième rail passe
+  alors derrière la voie.
 - **Assets** : les images de `mltc/assets` rangées par usage (décors, voies,
-  quais, gares, attelages, premiers plans), avec un aperçu sur la voie et un engin de 58 px,
+  quais, gares, gerbes, attelages, premiers plans), avec un aperçu sur la voie et un engin de 58 px,
   la hauteur du fil de contact par rapport aux pantographes et la liste des
   trains qui les utilisent. « Importer des images… » copie des PNG dans le bon
   dossier ; « Supprimer » n'est possible que pour une image inutilisée. Ces

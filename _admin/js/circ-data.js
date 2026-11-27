@@ -16,7 +16,7 @@
     const WIDTH = 110;
 
     /* Ordre des clés d'un train, appliqué quand une clé est ajoutée. */
-    const ORDER = ['name', 'route', 'detail', 'countries', 'epoques', 'composition', 'direction', 'speed', 'track', 'decor',
+    const ORDER = ['name', 'route', 'detail', 'countries', 'epoques', 'composition', 'direction', 'speed', 'track', 'decor', 'snow',
         'reverse_composition', 'reverse_departure', 'start_stationary', 'starting_speed', 'y_offset',
         'stop', 'station', 'foreground', 'background', 'variants'];
     const STOP_ORDER = ['at', 'duration', 'loco_change', 'detach_count', 'detach_position',

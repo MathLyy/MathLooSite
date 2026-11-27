@@ -16,6 +16,7 @@
     'use strict';
 
     const Compo  = window.MltcCompo;
+    const Bielles = window.MltcBielles || null;   // js/bielles.js, facultatif
     const stage  = document.getElementById('trafic-stage');
     const canvas = document.getElementById('trafic-canvas');
     if (!Compo || !stage || !canvas) return;
@@ -30,6 +31,8 @@
     const BG_TRAIN_DIM = 0.5;                // train d'arrière-plan assombri (opaque), pour la profondeur
     const THIRD_RAIL_DIM = 0.45;              // troisième rail assombri (opaque)
     const WIRE_COLOR = '#646464';
+    const SPRAY_FRAME = 0.06;                 // durée d'une image de la gerbe du chasse-neige (s)
+    const SPRAY_FULL_KMH = 40;                // gerbe opaque dès cette vitesse, ou dès la vitesse de croisière si elle est plus basse
     const TRACKS = {
         'voie_bois.png': 'mltc/assets/voies/voie_bois.png',
         'voie_beton.png': 'mltc/assets/voies/voie_beton.png'
@@ -73,12 +76,25 @@
         return loads.get(src);
     }
 
-    /* Éléments résolus { src, coupler, overlap, bottom } -> véhicules dessinables. */
+    /* Planches de bielles (js/bielles.js) des images d'une liste. */
+    function bielleSheets(srcs) {
+        if (!Bielles) return [];
+        const out = new Set();
+        srcs.forEach(src => { const hit = Bielles.find(src); if (hit) out.add(hit.sheet); });
+        return Array.from(out);
+    }
+
+    /* Éléments résolus { src, coupler, overlap, bottom } -> véhicules dessinables.
+       bielle : { def, row, sheet } si l'engin a des roues animées. */
     function toVehicles(list) {
         const out = [];
         list.forEach(it => {
             const im = images.get(it.src);
-            if (im) out.push({ img: im, coupler: !!it.coupler, overlap: it.overlap || 0, bottom: it.bottom || 0 });
+            if (!im) return;
+            const v = { img: im, coupler: !!it.coupler, overlap: it.overlap || 0, bottom: it.bottom || 0 };
+            const hit = !v.coupler && Bielles ? Bielles.find(it.src) : null;
+            if (hit && images.get(hit.sheet)) v.bielle = { def: hit.def, row: hit.row, sheet: images.get(hit.sheet), odo: 0, lastLeft: null };
+            out.push(v);
         });
         return out;
     }
@@ -117,6 +133,22 @@
         return c;
     }
 
+    /* Engin aux roues animées : sa caisse, puis l'image de la planche qui
+       correspond à la distance parcourue depuis son apparition (vers la
+       gauche, la planche avance ; vers la droite, elle recule ; à l'arrêt,
+       les roues s'arrêtent). */
+    function drawBielle(v, left, groundY, dim) {
+        const b = v.bielle, def = b.def;
+        if (b.lastLeft !== null) b.odo += b.lastLeft - left;
+        b.lastLeft = left;
+        const x = Math.round(left * dpr) / dpr;
+        const top = Math.round((groundY - v.img.height) * dpr) / dpr;
+        const body = v.img.height - def.h;
+        ctx.drawImage(dimmed(v.img, dim), 0, 0, v.img.width, body, x, top, v.img.width, body);
+        const n = Bielles.frameAt(def, b.odo);
+        ctx.drawImage(dimmed(b.sheet, dim), n * def.w, b.row * def.h, def.w, def.h, x, top + body, def.w, def.h);
+    }
+
     /* Suite de véhicules, la tête (indice 0) à droite si headRight.
        Les attelages sont dessinés par-dessus. */
     function drawGroup(list, x, headRight, groundY, dim) {
@@ -128,6 +160,7 @@
             if (headRight) { drawX -= w; left = drawX; }
             else { left = drawX; drawX += w; }
             if (v.coupler) couplers.push([v, left - v.overlap]);
+            else if (v.bielle) drawBielle(v, left, groundY, dim);
             else blit(dimmed(v.img, dim), left, groundY - v.img.height);
         });
         couplers.forEach(([v, left]) => blit(dimmed(v.img, dim), left, groundY - v.img.height - v.bottom));
@@ -139,20 +172,27 @@
        troisième rail posé sur la voie. La caténaire et le troisième rail
        sont répétés sur toute la largeur (la caténaire calée sur le bas de
        la voie, le troisième rail sur le haut du rail) ; le quai est posé
-       sur le haut de la voie, le bâtiment sur le quai. */
+       sur le haut de la voie, le bâtiment sur le quai. Avec un chasse-neige,
+       la voie enneigée, plus haute, couvre la voie devant la tête du train
+       et partage avec elle le bas de l'image ; le troisième rail passe
+       alors derrière la voie. */
     class Track {
-        constructor(image, decor, onTrack, station) {
+        constructor(image, decor, onTrack, station, snow) {
             this.image = image;
             this.decor = decor || null;
             this.onTrack = !!onTrack;
             this.station = station || null;   // { platform, building, at, length, buildingX }
+            this.snow = snow || null;         // { image, spray, x, y, boxH, frame, timer, left, edge }
             this.height = image ? image.height : 8;
             this.y = 0;
         }
-        /* Hauteur occupée au-dessus du sol par le décor et la gare. */
+        /* Hauteur occupée au-dessus du sol par le décor, la gare et la neige. */
         rise() {
             let r = this.decor ? this.decor.height - this.height : 0;
             if (this.decor && this.onTrack) r = this.decor.height - 1;
+            const sn = this.snow;
+            if (sn && sn.image) r = Math.max(r, sn.image.height - this.height);
+            if (sn && sn.boxH) r = Math.max(r, sn.boxH + sn.y - this.height);
             const st = this.station;
             if (st) {
                 const h = (st.platform ? st.platform.height : 0) + (st.building ? st.building.height : 0);
@@ -160,8 +200,23 @@
             }
             return r;
         }
+        /* Hauteur occupée sous la voie par la gerbe du chasse-neige. */
+        drop() {
+            const sn = this.snow;
+            return sn && sn.boxH ? Math.max(0, -sn.y) : 0;
+        }
         tile(im, y, screenWidth) {
             for (let x = 0; x < screenWidth; x += im.width) ctx.drawImage(im, x, y);
+        }
+        /* Image répétée, limitée à la bande verticale x0 à x1. */
+        tileBetween(im, y, x0, x1, screenWidth) {
+            if (x1 <= x0) return;
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(x0, 0, x1 - x0, H);
+            ctx.clip();
+            this.tile(im, y, screenWidth);
+            ctx.restore();
         }
         /* Bâtiment, caténaire et quai : assombris et opaques, chaque plan
            cachant celui qui est derrière. */
@@ -183,10 +238,28 @@
                 const p = dimmed(st.platform, dimStation);
                 for (let i = 0; i < st.length; i++) blit(p, qx + i * st.platform.width, y - st.platform.height);
             }
-            if (this.image) this.tile(this.image, y, screenWidth);
             /* Troisième rail : la dernière ligne de l'image est transparente,
-               la dernière ligne opaque repose sur le haut du rail. */
-            if (this.decor && this.onTrack) this.tile(dimmed(this.decor, THIRD_RAIL_DIM), y - this.decor.height + 1, screenWidth);
+               la dernière ligne opaque repose sur le haut du rail. Devant la
+               voie, sauf avec un chasse-neige : la voie et sa neige le couvrent. */
+            const sn = this.snow;
+            const thirdRail = () => this.tile(dimmed(this.decor, THIRD_RAIL_DIM), y - this.decor.height + 1, screenWidth);
+            const railBehind = !!(this.decor && this.onTrack && sn);
+            if (railBehind) thirdRail();
+            if (sn && sn.image) {
+                /* Voie dégagée derrière la tête du train, enneigée devant. */
+                const edge = Math.max(0, Math.min(screenWidth, Math.round(sn.edge * dpr) / dpr));
+                const y0 = y - (sn.image.height - this.height);
+                if (sn.left) {
+                    this.tileBetween(sn.image, y0, 0, edge, screenWidth);
+                    if (this.image) this.tileBetween(this.image, y, edge, screenWidth, screenWidth);
+                } else {
+                    if (this.image) this.tileBetween(this.image, y, 0, edge, screenWidth);
+                    this.tileBetween(sn.image, y0, edge, screenWidth, screenWidth);
+                }
+            } else if (this.image) {
+                this.tile(this.image, y, screenWidth);
+            }
+            if (this.decor && this.onTrack && !railBehind) thirdRail();
         }
         groundY() { return this.y + this.height - TRACK_OFFSET_Y; }
     }
@@ -642,6 +715,7 @@
         if (!e) return;
         const cfg = Compo.scenario(DATA, e.service, e.train);
         const srcs = Compo.sources(cfg);
+        srcs.push(...bielleSheets(srcs));
         /* Une voie absente de TRACKS (ajoutée depuis l'admin) se lit dans mltc/assets/voies/. */
         if (cfg.track && !TRACKS[cfg.track]) TRACKS[cfg.track] = 'mltc/assets/voies/' + cfg.track;
         srcs.push(TRACKS[cfg.track] || TRACKS[DEFAULT_TRACK]);
@@ -651,6 +725,68 @@
             loading--;
             if (token === generation) ready.push(cfg);
         });
+    }
+
+    /* ---- Chasse-neige ---- */
+    /* Tête du train : bord gauche s'il roule vers la gauche, droit sinon. */
+    function noseOf(train) {
+        return train.direction === 'R' ? train.x + train.width : train.x;
+    }
+
+    /* Réglage snow du train, prêt à dessiner. boxH : hauteur de la plus
+       grande image de la gerbe, pour la place qu'elle prend autour de la voie. */
+    function snowOf(cfg, train) {
+        const sn = Compo.snow(cfg);
+        if (!sn) return null;
+        const spray = sn.spray.map(src => images.get(src)).filter(Boolean);
+        return {
+            image: sn.track ? images.get(sn.track) || null : null,
+            spray,
+            x: sn.x, y: sn.y,
+            boxH: spray.reduce((m, im) => Math.max(m, im.height), 0),
+            frame: 0, timer: 0,
+            left: train.direction === 'L',   // côté enneigé : devant la tête
+            edge: noseOf(train)
+        };
+    }
+
+    /* La neige recule devant la tête ; la gerbe passe d'une image à la
+       suivante, dans l'ordre de la liste, en boucle. */
+    function updateSnow(sn, train, dt) {
+        if (train.wait > 0) return;
+        const nose = noseOf(train);
+        sn.edge = sn.left ? Math.min(sn.edge, nose) : Math.max(sn.edge, nose);
+        const n = sn.spray.length;
+        if (n < 2) return;
+        sn.timer -= dt;
+        if (sn.timer > 0) return;
+        sn.timer = SPRAY_FRAME;
+        sn.frame = (sn.frame + 1) % n;
+    }
+
+    /* Gerbe posée sur le train : centrée un peu en arrière de la tête
+       (Compo.SPRAY_INSET), son bas sur le bas de la voie. Dessinée pour un
+       train qui roule vers la gauche, elle est retournée vers la droite ;
+       estompée en accélérant et en freinant, absente à l'arrêt. */
+    function drawSpray(sn, train, track) {
+        const im = sn.spray[sn.frame];
+        if (!im || train.wait > 0 || train.currentSpeed <= 0) return;
+        const dx = Compo.sprayForward(im, sn.x);
+        const cx = noseOf(train) + (sn.left ? -dx : dx);
+        const bottom = track.y + track.height - sn.y;
+        const left = Math.round((cx - im.width / 2) * dpr) / dpr;
+        const top = Math.round((bottom - im.height) * dpr) / dpr;
+        ctx.save();
+        const full = Math.min(train.targetSpeed, SPRAY_FULL_KMH * KMH_TO_PX_S);
+        ctx.globalAlpha = full > 0 ? Math.min(1, train.currentSpeed / full) : 1;
+        if (sn.left) {
+            ctx.drawImage(im, left, top);
+        } else {
+            ctx.translate(left + im.width, top);
+            ctx.scale(-1, 1);
+            ctx.drawImage(im, 0, 0);
+        }
+        ctx.restore();
     }
 
     /* Pose le train sur une voie qui ne chevauche aucune autre (15 essais). */
@@ -666,19 +802,22 @@
                 platform: images.get(st.platform) || null,
                 building: st.building ? images.get(st.building) || null : null,
                 at: st.at, length: st.length, buildingX: st.buildingX
-            } : null);
+            } : null,
+            snowOf(cfg, train));
         /* Hauteur au-dessus de la voie : le train, ou le décor s'il est plus haut. */
         const rise = it => Math.max(it.train.height + 10, it.track.rise());
+        /* Sous la voie : le libellé, ou la gerbe si elle descend plus bas. */
+        const below = it => Math.max(LABEL_SPACE, it.track.drop());
         const mine = { train, track };
         for (let attempt = 0; attempt < 15; attempt++) {
             const minY = Math.max(TOP_SPACE, track.rise() + 8);
-            const maxY = Math.max(minY, H - track.height - LABEL_SPACE);
+            const maxY = Math.max(minY, H - track.height - below(mine));
             const y = randInt(minY, maxY);
             const top = y + track.height - TRACK_OFFSET_Y - rise(mine);
-            const bottom = y + track.height + LABEL_SPACE;
+            const bottom = y + track.height + below(mine);
             const clash = active.some(it => {
                 const eTop = it.track.y + it.track.height - TRACK_OFFSET_Y - rise(it);
-                const eBottom = it.track.y + it.track.height + LABEL_SPACE;
+                const eBottom = it.track.y + it.track.height + below(it);
                 return top < eBottom && bottom > eTop;
             });
             if (clash) continue;
@@ -733,6 +872,7 @@
         active.forEach(it => {
             it.train.update(dt, W);
             if (it.bg) it.bg.update(dt, W);
+            if (it.track.snow) updateSnow(it.track.snow, it.train, dt);
         });
         active = active.filter(it => !it.train.shouldRemove() || (it.bg && it.bg.lingers()));
     }
@@ -773,6 +913,7 @@
             it.track.draw(W);
             if (it.bg) it.bg.draw(W, BG_TRAIN_DIM);
             it.train.draw(W);
+            if (it.track.snow) drawSpray(it.track.snow, it.train, it.track);
             /* Intitulé du fond à la suite de celui du principal, assombri. */
             const y = it.track.y + it.track.height + 5;
             const end = drawLabel(it.train, y, 12, 1);

@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Production - Constructeur Ferroviaire | MathLoo</title>
+    <!-- Page Production masquée temporairement : redirection vers l'accueil
+         MLTC. Retirer ces deux lignes pour la rouvrir. -->
+    <script>window.location.replace('index.html');</script>
+    <noscript><meta http-equiv="refresh" content="0; url=index.html"></noscript>
+    <meta name="description" content="Production, constructeur ferroviaire fictif de l'univers MLTC : son histoire, d'un atelier de réparation ouvert à Arles en 1890 à l'usine de La Seyne-sur-Mer, et sa gamme.">
     <link rel="icon" type="image/png" href="../favicon.png">
     <script>
         (function() {
@@ -13,9 +18,10 @@
     </script>
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/mltc.css">
+    <link rel="stylesheet" href="../css/production.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=DM+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
     <nav class="navbar">
@@ -84,16 +90,296 @@
         </div>
     </nav>
 
-    <main>
-        <!-- Page en construction -->
-        <section class="wip-section">
-            <div class="container">
-                <div class="wip-content">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="10"/></svg>
-                    <h1>Production</h1>
-                    <p>Page en construction, à venir.</p>
-                    <a href="index.html" class="btn btn-secondary">&#8592; Retour à MLTC</a>
+    <main class="pr">
+
+        <!-- ---- Barre de la marque : logo typographique et sommaire ---- -->
+        <nav class="pr-bar" aria-label="Sommaire de la page Production">
+            <div class="pr-wrap pr-bar-inner">
+                <a href="#ouverture" class="pr-wordmark" aria-label="Production, haut de page">
+                    <span class="pr-wordmark-mark" aria-hidden="true"></span>
+                    <span class="pr-wordmark-text">Production</span>
+                </a>
+                <ul class="pr-bar-links">
+                    <li><a href="#fiche">Fiche</a></li>
+                    <li><a href="#acp" aria-label="1890 : les Ateliers de Construction de Provence">1890</a></li>
+                    <li><a href="#provence-production" aria-label="1976 : Provence Production">1976</a></li>
+                    <li><a href="#production" aria-label="2000 : Production">2000</a></li>
+                    <li><a href="#rebond" aria-label="2012 : le rebond">2012</a></li>
+                    <li><a href="#gamme">Gamme</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- ==================================================
+             Ouverture
+             ================================================== -->
+        <section class="pr-hero" id="ouverture" aria-labelledby="pr-hero-title">
+            <!-- Photo de remplacement facile : changer les deux sources ci-dessous. -->
+            <picture class="pr-hero-media">
+                <source srcset="prod/ACP.webp" type="image/webp">
+                <img src="prod/ACP.jpg" alt="" width="1279" height="853" fetchpriority="high">
+            </picture>
+            <div class="pr-hero-grid" aria-hidden="true"></div>
+
+            <div class="pr-wrap pr-hero-inner">
+                <p class="pr-eyebrow">Univers MLTC</p>
+                <h1 class="pr-hero-title" id="pr-hero-title">Production</h1>
+                <p class="pr-hero-sub">Constructeur ferroviaire, d'Arles à <span class="pr-nowrap">La Seyne-sur-Mer</span></p>
+                <p class="pr-hero-lead">Production est un constructeur ferroviaire français, installé à La Seyne-sur-Mer, dans le Var. L'entreprise naît en 1890 à Arles, sous la forme d'un atelier de réparation de locomotives à vapeur. De taille moyenne, comparable à Stadler ou CAF, elle se fait une place face à des groupes comme Alstom ou Siemens. La MLTC est aujourd'hui son principal client.</p>
+                <div class="pr-hero-actions">
+                    <a href="#acp" class="pr-btn pr-btn--solid">Lire l'histoire</a>
+                    <a href="#gamme" class="pr-btn pr-btn--line">Voir la gamme</a>
                 </div>
+            </div>
+
+            <!-- Cartouche de plan : légende de la photo -->
+            <dl class="pr-cartouche pr-hero-cartouche">
+                <div><dt>Pl.</dt><dd>01</dd></div>
+                <div><dt>Sujet</dt><dd>Halle des Ateliers de Construction de Provence</dd></div>
+                <div><dt>Lieu</dt><dd>Arles</dd></div>
+            </dl>
+        </section>
+
+        <!-- ==================================================
+             Fiche d'identité
+             ================================================== -->
+        <section class="pr-section" id="fiche" aria-labelledby="pr-fiche-title">
+            <div class="pr-wrap">
+                <div class="pr-intro">
+                    <header class="pr-head">
+                        <h2 id="pr-fiche-title">Fiche d'identité</h2>
+                        <p class="pr-head-sub">Production en bref</p>
+                    </header>
+                    <dl class="pr-sheet">
+                        <div><dt>Nom</dt><dd>Production, depuis 2000</dd></div>
+                        <div><dt>Anciens noms</dt><dd><span>Ateliers de Construction de Provence (ACP), <span class="pr-nowrap">1890–1975</span></span><span>Provence Production, <span class="pr-nowrap">1976–1999</span></span></dd></div>
+                        <div><dt>Fondation</dt><dd>1890, à Arles (Bouches-du-Rhône)</dd></div>
+                        <div><dt>Siège</dt><dd>La Seyne-sur-Mer (Var), depuis 1978</dd></div>
+                        <div><dt>Sites</dt><dd><span>La Seyne-sur-Mer : usine principale</span><span>Pardubice (Tchéquie) : assemblage, depuis 2012</span></dd></div>
+                        <div><dt>Statut</dt><dd>Société cotée en bourse depuis 2000</dd></div>
+                        <div><dt>Activités</dt><dd>Construction de matériel roulant ; rénovation de matériel existant</dd></div>
+                        <div><dt>Produits</dt><dd>Automotrices régionales et grandes lignes, tramways, tram-trains, locomotives, locotracteurs</dd></div>
+                        <div><dt>Clients</dt><dd>MLTC (client principal), DB, opérateurs privés</dd></div>
+                        <div><dt>Clients historiques</dt><dd>SNCF, CCFM</dd></div>
+                        <div><dt>Export</dt><dd><span>Italie et Suisse, sous Provence Production</span><span>Allemagne et Europe centrale, aujourd'hui</span></dd></div>
+                    </dl>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================================================
+             Chapitre 1 · Les Ateliers de Construction de Provence
+             ================================================== -->
+        <section class="pr-section pr-section--alt" id="acp" aria-labelledby="pr-acp-title">
+            <div class="pr-wrap pr-chapter">
+                <div class="pr-chapter-aside">
+                    <header class="pr-head">
+                        <p class="pr-index"><span>01</span> 1890–1975</p>
+                        <h2 id="pr-acp-title">Les Ateliers de Construction de Provence</h2>
+                        <p class="pr-head-sub">Un atelier de réparation à Arles</p>
+                    </header>
+                    <p class="pr-marks-title">Repères</p>
+                    <dl class="pr-marks">
+                        <div><dt>1890</dt><dd>Fondation à Arles</dd></div>
+                        <div><dt>1930</dt><dd>Fourgons pour les Chemins de fer de Camargue</dd></div>
+                        <div><dt>1954</dt><dd>Autorail Diesel Inox</dd></div>
+                        <div><dt>1968</dt><dd>Locomotive Potencia</dd></div>
+                    </dl>
+                </div>
+
+                <div class="pr-prose">
+                    <p>En 1890, les Ateliers de Construction de Provence, ou ACP, ouvrent à Arles, au bord de la voie. Malgré leur nom, ils ne construisent rien au départ : ils réparent et entretiennent les locomotives à vapeur des lignes régionales du sud de la France.</p>
+                    <p>Le métier évolue par étapes, ralenti par les deux guerres mondiales. Les ACP passent de la réparation à la reconstruction, en remontant des locomotives sur d'anciens châssis, puis à la construction de leurs propres véhicules. En 1930, ils livrent ainsi quatre fourgons automoteurs électriques à voie métrique au réseau voisin des Chemins de fer de Camargue.</p>
+                    <p>Le premier grand succès arrive en 1954 avec l'Autorail Diesel Inox, ou ADI. C'est la première série que les ACP construisent en grande quantité. La SNCF le commande, puis la CCFM, tout juste créée en 1958, qui devient à son tour cliente des ateliers. L'autorail se décline en six versions, de l'unité de base au fourgon sans voyageurs.</p>
+                    <p>La Potencia, en 1968, ne connaît pas le même sort. Cette locomotive diesel de 3 800 chevaux, la première locomotive de ligne conçue par les ACP, doit concurrencer la CC 72000 de la SNCF, un peu moins puissante. C'est là son problème : trop proche de la CC 72000 pour intéresser la SNCF, elle coûte trop cher pour la CCFM, encore jeune. Six exemplaires seulement sortent des ateliers, deux pour la SNCF et quatre pour la CCFM.</p>
+
+                    <figure class="pr-shot">
+                        <div class="pr-shot-track">
+                            <img src="livrees_pages/livrees_img/production/ACP/ADI-1.png" alt="Autorail Diesel Inox ADI-1, livrée constructeur" width="238" height="41" loading="lazy">
+                            <img src="livrees_pages/livrees_img/production/ACP/Potencia.png" alt="Locomotive Potencia à deux cabines, livrée constructeur" width="212" height="46" loading="lazy">
+                        </div>
+                        <figcaption>À gauche, l'ADI-1, version de base de l'Autorail Diesel Inox (1954). À droite, la Potencia (1968), construite à six exemplaires.</figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================================================
+             Chapitre 2 · Provence Production
+             ================================================== -->
+        <section class="pr-section" id="provence-production" aria-labelledby="pr-pp-title">
+            <div class="pr-wrap pr-chapter">
+                <div class="pr-chapter-aside">
+                    <header class="pr-head">
+                        <p class="pr-index"><span>02</span> 1976–1999</p>
+                        <h2 id="pr-pp-title">Provence Production</h2>
+                        <p class="pr-head-sub">L'atelier devient une usine</p>
+                    </header>
+                    <p class="pr-marks-title">Repères</p>
+                    <dl class="pr-marks">
+                        <div><dt>1976</dt><dd>Rachat, nouveau nom</dd></div>
+                        <div><dt>1977</dt><dd>ADI 77 et AEI</dd></div>
+                        <div><dt>1978</dt><dd>Installation à La Seyne-sur-Mer, locotracteur LT280</dd></div>
+                        <div><dt>1980</dt><dd>Locomotive Potencia 2</dd></div>
+                    </dl>
+                </div>
+
+                <div class="pr-prose">
+                    <p>En 1976, les ACP sont rachetés. La nouvelle direction veut faire évoluer l'entreprise et la rebaptise Provence Production. En 1978, celle-ci s'installe à La Seyne-sur-Mer, dans le Var, et passe à une véritable cadence industrielle.</p>
+                    <p>La gamme se renouvelle en même temps. L'ADI 77 et sa version électrique, l'Automotrice Électrique Inox (AEI), prennent la suite de l'autorail de 1954, avec des remorques assorties, les RAMI. Leur succès reste relatif, mais l'ADI 77 passe la frontière : dix exemplaires partent en Italie. Surnommé « Propro », d'après le nom de son constructeur, le locotracteur LT280 réussit mieux : plus de 80 exemplaires sont vendus à des industriels.</p>
+                    <p>En 1980, Provence Production revient à la locomotive de ligne avec la Potencia 2 : structure redessinée, moteur plus puissant et plus économique, 4 200 chevaux. L'entreprise veut montrer qu'elle sait construire des locomotives. Cette fois, la CCFM en achète dix-sept.</p>
+                    <p>La CCFM devient alors le principal client de Provence Production. Dans les années 1980, l'entreprise se tourne aussi vers les tramways, pour les réseaux urbains du sud de la France, et vend hors de France, en Italie et en Suisse.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================================================
+             Chapitre 3 · Production
+             ================================================== -->
+        <section class="pr-section pr-section--alt" id="production" aria-labelledby="pr-prod-title">
+            <div class="pr-wrap pr-chapter">
+                <div class="pr-chapter-aside">
+                    <header class="pr-head">
+                        <p class="pr-index"><span>03</span> 2000–2011</p>
+                        <h2 id="pr-prod-title">Production</h2>
+                        <p class="pr-head-sub">Rénover pour tenir</p>
+                    </header>
+                    <p class="pr-marks-title">Repères</p>
+                    <dl class="pr-marks">
+                        <div><dt>2000</dt><dd>Nouveau nom, entrée en bourse</dd></div>
+                        <div><dt>2001</dt><dd>Naissance de MLTC Railways</dd></div>
+                        <div><dt>2000–2012</dt><dd>La rénovation pèse 30 à 40 % du chiffre d'affaires</dd></div>
+                    </dl>
+                </div>
+
+                <div class="pr-prose">
+                    <p>À la fin des années 1990, la CCFM gèle ses commandes : sa fusion avec la WME et la MSER se prépare. Provence Production perd son principal débouché. En 2000, elle prend le nom de Production et entre en bourse pour se refinancer. La fusion a lieu l'année suivante : MLTC Railways hérite des parcs des trois compagnies et n'a pas besoin de matériel neuf.</p>
+                    <p>L'entreprise vit alors en grande partie de la rénovation, qui représente 30 à 40 % de son chiffre d'affaires de 2000 à 2012. Des remorques XR 6100 ex-SNCF y reçoivent des portes coulissantes, des Z 7300 y sont réaménagées pour le service périurbain. C'est dans ce métier que Production se fait un nom, et il reste l'une de ses spécialités.</p>
+
+                    <figure class="pr-shot">
+                        <div class="pr-shot-track">
+                            <img src="livrees_pages/livrees_img/production/Renov/XR6100PRD.png" alt="Remorque XR 6100 rénovée, livrée Production" width="242" height="37" loading="lazy">
+                        </div>
+                        <div class="pr-shot-track">
+                            <img src="livrees_pages/livrees_img/production/Renov/Z2RPRD.png" alt="Automotrice Z 7300 rénovée, livrée Production" width="501" height="58" loading="lazy">
+                        </div>
+                        <figcaption>En haut, une remorque XR 6100 rénovée avec des portes coulissantes. En bas, une Z 7300 réaménagée pour le périurbain. Toutes deux portent la livrée du constructeur.</figcaption>
+                    </figure>
+
+                    <p>D'autres matériels rénovés par Production depuis 2000 circulent aux couleurs de leurs exploitants : les Z 7100 de <a href="livrees_pages/transregio.html" class="pr-link pr-link--plain">TransRegio</a>, les BB 25500 et les Class 08 de la <a href="livrees_pages/mlup.html" class="pr-link pr-link--plain">MLUP</a>, les Class 08 de <a href="livrees_pages/mltci.html" class="pr-link pr-link--plain">MLTC Infrastructures</a> et les RIO des <a href="livrees_pages/services-urbains.html" class="pr-link pr-link--plain">Services urbains</a>.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================================================
+             Chapitre 4 · Le rebond
+             ================================================== -->
+        <section class="pr-section" id="rebond" aria-labelledby="pr-rebond-title">
+            <div class="pr-wrap pr-chapter">
+                <div class="pr-chapter-aside">
+                    <header class="pr-head">
+                        <p class="pr-index"><span>04</span> Depuis 2012</p>
+                        <h2 id="pr-rebond-title">Le rebond</h2>
+                        <p class="pr-head-sub">Pardubice et l'Europe centrale</p>
+                    </header>
+                    <p class="pr-marks-title">Repères</p>
+                    <dl class="pr-marks">
+                        <div><dt>2012</dt><dd>Ouverture du site de Pardubice</dd></div>
+                        <div><dt>2013</dt><dd>Locotracteur Calado</dd></div>
+                        <div><dt>2015</dt><dd>Tramway Carrio</dd></div>
+                        <div><dt>2016</dt><dd>La MLTC commande 86 Valado</dd></div>
+                        <div><dt>2020</dt><dd>Automotrice Vilo</dd></div>
+                        <div><dt>2021</dt><dd>Locomotive Valento</dd></div>
+                        <div><dt>2024</dt><dd>Mistreo, avec Alstom</dd></div>
+                        <div><dt>2025</dt><dd>Locomotive Roca</dd></div>
+                    </dl>
+                </div>
+
+                <div class="pr-prose">
+                    <p>En 2012, de grosses commandes relancent l'activité. La même année, Production ouvre un site d'assemblage à Pardubice, en Tchéquie, pour gagner en productivité et se rapprocher de ses clients d'Europe centrale. C'est dans cette région que l'entreprise se développe le plus au cours des années suivantes.</p>
+                    <p>Les modèles s'enchaînent ensuite, du locotracteur Calado en 2013 à la locomotive de fret Roca en 2025. Ils roulent pour la MLTC, pour la DB, qui a choisi les locomotives Valento et Roca, et pour des opérateurs privés. La MLTC, héritière de la CCFM, est aujourd'hui le principal client de Production : en 2016, pour son programme de réouverture de lignes, elle commande 86 automotrices à batteries Valado, en trois versions, puis 13 Valado M en 2018. Les premières rames sont livrées en 2019.</p>
+
+                    <figure class="pr-shot">
+                        <div class="pr-shot-track">
+                            <img src="livrees_pages/livrees_img/tr/B-TRValado_3C.png" alt="Automotrice Valado à trois caisses, livrée TransRegio" width="447" height="38" loading="lazy">
+                        </div>
+                        <figcaption>Une Valado à trois caisses, aux couleurs de TransRegio. <a href="histoire_pages/lignes_territoires/index.html#valado" class="pr-link">La Valado dans l'histoire de la MLTC</a></figcaption>
+                    </figure>
+
+                    <p>La Mistreo, automotrice grandes lignes lancée en 2024, naît d'un partenariat avec Alstom : elle reprend une architecture issue de l'AGV575, à laquelle Production ajoute ses propres accumulateurs.</p>
+                    <p>Les batteries tiennent une grande place dans la gamme. Les Valado roulent sur accumulateurs, la Valado L les recharge sous caténaire, le Carrio peut circuler sans ligne aérienne et la Mistreo garde une autonomie limitée en cas de coupure de l'alimentation. L'hydrogène est la piste que Production développe aujourd'hui. Il figure déjà parmi les motorisations proposées sur les locomotives Calado, Valento et Roca, mais n'équipe encore aucune automotrice.</p>
+                </div>
+            </div>
+
+            <!-- Implantations : carte dessinée par js/production.js depuis js/coverage-map-data.js -->
+            <div class="pr-wrap">
+                <div class="pr-sites">
+                    <div class="pr-sites-list">
+                        <article class="pr-site">
+                            <p class="pr-site-kind">Siège et usine principale</p>
+                            <h3>La Seyne-sur-Mer</h3>
+                            <p class="pr-site-where">Var, France · depuis 1978</p>
+                            <p>L'entreprise s'y installe quand Provence Production passe à une cadence industrielle.</p>
+                        </article>
+                        <article class="pr-site">
+                            <p class="pr-site-kind">Site d'assemblage</p>
+                            <h3>Pardubice</h3>
+                            <p class="pr-site-where">Bohême de l'Est, Tchéquie · depuis 2012</p>
+                            <p>Ouvert pour gagner en productivité et se rapprocher des clients d'Europe centrale.</p>
+                        </article>
+                    </div>
+
+                    <figure class="pr-map">
+                        <svg class="pr-map-svg" role="img" aria-label="Carte schématique : le siège de La Seyne-sur-Mer, sur la côte méditerranéenne française, relié au site d'assemblage de Pardubice, en Tchéquie."></svg>
+                        <figcaption>Carte schématique des deux sites de Production.</figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================================================
+             Gamme
+             La gamme actuelle d'abord ; le patrimoine ACP et Provence
+             Production ensuite, replié, en retrait visuel.
+             ================================================== -->
+        <section class="pr-section pr-section--alt" id="gamme" aria-labelledby="pr-gamme-title">
+            <div class="pr-wrap">
+                <header class="pr-head pr-head--wide">
+                    <p class="pr-index">Catalogue</p>
+                    <h2 id="pr-gamme-title">La gamme</h2>
+                    <p class="pr-head-sub">Les matériels commercialisés aujourd'hui</p>
+                    <p class="pr-head-lead">Classés par famille. Certains attendent encore leur visuel.</p>
+                </header>
+
+                <!-- Catalogue construit par js/production.js depuis mltc/data/production-engins.js -->
+                <div class="pr-catalogue" data-catalogue>
+                    <p class="pr-catalogue-empty">Le catalogue n'a pas pu être chargé.</p>
+                </div>
+
+                <!-- Patrimoine industriel -->
+                <div class="pr-heritage-block" id="patrimoine">
+                    <header class="pr-heritage-head">
+                        <h3>Patrimoine industriel</h3>
+                        <p>Les matériels des ACP et de Provence Production ne sont plus commercialisés. Leur histoire est racontée plus haut ; leurs fiches sont rassemblées ici, par époque.</p>
+                    </header>
+                    <div data-heritage></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ---- Pages liées ---- -->
+        <nav class="pr-closing" aria-label="Pages liées">
+            <div class="pr-hero-grid" aria-hidden="true"></div>
+            <div class="pr-wrap pr-closing-inner">
+                <a href="livrees_pages/production.html" class="pr-btn pr-btn--solid">Les livrées Production</a>
+                <a href="index.html" class="pr-btn pr-btn--line">Retour à MLTC</a>
+            </div>
+        </nav>
+
+        <!-- Avertissement et date de dernière modification -->
+        <section class="last-modified">
+            <div class="container">
+                <p>Production est une entreprise fictive, imaginée pour l'univers de la MLTC. Dernière mise à jour : 26 novembre 2026</p>
             </div>
         </section>
     </main>
@@ -123,5 +409,8 @@
     </footer>
 
     <script src="../js/main.js"></script>
+    <script src="../js/coverage-map-data.js"></script>
+    <script src="data/production-engins.js"></script>
+    <script src="../js/production.js"></script>
 </body>
 </html>

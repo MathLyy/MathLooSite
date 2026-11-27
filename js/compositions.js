@@ -16,6 +16,10 @@
     const DECORS  = ASSETS + 'decors/';      // caténaires, troisième rail
     const QUAIS   = ASSETS + 'quais/';       // quais, tronçons de 400 px à aligner
     const GARES   = ASSETS + 'gares/';       // bâtiments voyageurs, posés sur le quai
+    const VOIES   = ASSETS + 'voies/';
+    const GERBES  = ASSETS + 'gerbes/';      // gerbes de neige des chasse-neige
+    const SPRAY_INSET = 5;                  // gerbe reculée sur le train, depuis la tête (px)
+    const SPRAY_TURBINE_INSET = 25;         // gerbe de turbine : son bord arrière rentre de tant sur le train (px)
     const QUAI_DEFAULT = 'quai.png';
 
     /* Opacité des plans du fond (page Trafic et aperçus de l'admin). */
@@ -216,8 +220,36 @@
         };
     }
 
+    /* Chasse-neige : { track, spray, x, y }. La voie enneigée (track, image
+       de mltc/assets/voies/) couvre la voie devant la tête du train ; la
+       gerbe (spray, images de mltc/assets/gerbes/ dessinées pour un train
+       qui roule vers la droite, tirées au hasard) est centrée SPRAY_INSET
+       pixels en arrière de la tête, son bas sur le bas de la voie, puis
+       décalée de x pixels vers l'avant et de y
+       vers le haut. */
+    function snow(cfg) {
+        const s = cfg && cfg.snow;
+        if (!s || typeof s !== 'object') return null;
+        return {
+            track: typeof s.track === 'string' && s.track ? VOIES + s.track : null,
+            spray: (Array.isArray(s.spray) ? s.spray : []).filter(n => typeof n === 'string' && n).map(n => GERBES + n),
+            x: typeof s.x === 'number' ? s.x : 0,
+            y: typeof s.y === 'number' ? s.y : 0
+        };
+    }
+
+    /* Distance de la gerbe vers l'avant, depuis la tête, jusqu'à son centre
+       (x : décalage du réglage). La gerbe classique est centrée près de la
+       tête ; la gerbe de turbine (gerbe_t*.png) est entièrement devant, son
+       bord arrière rentrant de SPRAY_TURBINE_INSET sur le train. */
+    function sprayForward(im, x) {
+        if (/gerbe_t[^/]*$/i.test(im.name || im.src || '')) return x + im.width / 2 - SPRAY_TURBINE_INSET;
+        return x - SPRAY_INSET;
+    }
+
     /* Tous les fichiers qu'un réglage peut afficher, pour les précharger :
-       composition, arrêt (locomotive, attelage), arrière-plan, premier plan. */
+       composition, arrêt (locomotive, attelage), arrière-plan, premier plan,
+       décor, gare et chasse-neige. */
     function sources(cfg) {
         const set = new Set();
         function scanList(list) {
@@ -254,6 +286,11 @@
         if (st) {
             set.add(st.platform);
             if (st.building) set.add(st.building);
+        }
+        const sn = snow(cfg);
+        if (sn) {
+            if (sn.track) set.add(sn.track);
+            sn.spray.forEach(src => set.add(src));
         }
         return Array.from(set);
     }
@@ -295,10 +332,15 @@
         DECORS: DECORS,
         QUAIS: QUAIS,
         GARES: GARES,
+        VOIES: VOIES,
+        GERBES: GERBES,
+        SPRAY_INSET: SPRAY_INSET,
+        sprayForward: sprayForward,
         ALPHA: ALPHA,
         decorSrc: decorSrc,
         decorOnTrack: decorOnTrack,
         station: station,
+        snow: snow,
         load: load,
         shuffle: shuffle,
         trains: trains,

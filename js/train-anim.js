@@ -204,6 +204,16 @@
         let pos  = startX;
         let last = null;
 
+        /* Roues et bielles animées (js/bielles.js), selon la distance parcourue. */
+        const B = window.MltcBielles;
+        const bielles = !B ? [] : Array.from(trainWrap.querySelectorAll('img'))
+            .filter(im => B.find(im.getAttribute('src')))
+            .map(im => {
+                const o = B.overlay(im, { mirrored: /scaleX\(-1\)/.test(im.style.transform) });
+                o.el.style.zIndex = im.style.zIndex;
+                return o;
+            });
+
         function frame(ts) {
             if (!last) last = ts;
             const dt = Math.min((ts - last) / 1000, 0.05);
@@ -217,6 +227,7 @@
             }
 
             trainWrap.style.transform = `translateX(${pos}px)`;
+            bielles.forEach(o => { if (o.def) o.setFrame(B.frameAt(o.def, startX - pos)); });
             requestAnimationFrame(frame);
         }
 

@@ -5,7 +5,7 @@ Site portfolio personnel rassemblant mes projets créatifs : worldbuilding, pixe
 ## Contenu du site
 
 - **Accueil** - Présentation générale et vue d'ensemble des projets
-- **MLTC** - MathLy Travel Company, univers ferroviaire fictif développé depuis 2020 (histoire, livrées, circulations)
+- **MLTC** - MathLy Travel Company, univers ferroviaire fictif développé depuis 2020 (histoire, livrées, circulations). La page Production (`mltc/production.html`) et le dossier Lignes & Territoires sur le PRLC (`mltc/histoire_pages/lignes_territoires/`) sont masqués pour l'instant : liens commentés (sous-menu MLTC, carte de dossier, fin du chapitre Les services, livrées Production) et pages redirigées, vers l'accueil MLTC pour l'une, vers la page Histoire pour l'autre
 - **3D** - Hub des travaux en trois dimensions : modélisations voxel (MagicaVoxel) et autres projets 3D
 - **Design** - Projets graphiques présentés un par un, du contexte au résultat final
 - **Divers** - Fangame et dessins sans projet d'attache (masqué pour l'instant : liens commentés et pages redirigées vers l'accueil tant que la rubrique est vide)
@@ -39,6 +39,7 @@ pour créer de nouvelles pages de livrées.
 ├── js/                      # Scripts
 │   ├── main.js              #   thème, menu mobile, sous-menu MLTC, apparitions
 │   ├── compositions.js      #   lecture de mltc/data/circulations.js (carte, page Trafic, bandeaux animés)
+│   ├── bielles.js           #   roues et bielles animées (planches de mltc/assets/bielles/) : livrées, Trafic, bandeaux
 │   ├── scene-iso.js         #   vue isométrique du hub 3D, construite cube par cube
 │   └── story.js             #   lightbox et révélation au défilement (pages story)
 ├── mltc/                    # Section MLTC (histoire, livrées, circulations, opérateurs)

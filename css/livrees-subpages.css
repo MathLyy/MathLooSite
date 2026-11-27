@@ -316,6 +316,17 @@ html { scroll-padding-top: 130px; scroll-behavior: smooth; }
 
 .lv-list { padding: var(--spacing-sm) 0; }
 
+/* ---- Catégorie repliable (patrimoine), en retrait visuel ---- */
+.lv-btn--quiet { background: transparent; border-color: rgba(255, 255, 255, 0.14); color: #a8a3b3; }
+.lv-btn--quiet:hover { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.3); color: #e5e7eb; }
+.lv-heritage > summary.lv-catbar { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md); cursor: pointer; list-style: none; background: transparent; border-color: rgba(255, 255, 255, 0.14); color: #c4c0cc; transition: background var(--transition-fast), border-color var(--transition-fast); }
+.lv-heritage > summary.lv-catbar::-webkit-details-marker { display: none; }
+.lv-heritage > summary.lv-catbar:hover { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.28); }
+.lv-heritage > summary.lv-catbar:focus-visible { outline: 2px solid var(--primary-400); outline-offset: 2px; }
+.lv-heritage > summary.lv-catbar::after { content: ''; flex-shrink: 0; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform var(--transition-base); }
+.lv-heritage[open] > summary.lv-catbar::after { transform: translateY(2px) rotate(-135deg); }
+.lv-heritage + .lv-heritage { margin-top: var(--spacing-sm); }
+
 /* Titres */
 .lv-page h2 { background: linear-gradient(135deg, var(--primary-700), var(--primary-600)); color: #fff; font-family: var(--font-display); font-weight: 700; padding: var(--spacing-sm) var(--spacing-md); margin: var(--spacing-xl) 0 0 0; text-transform: uppercase; border-radius: var(--radius-md); font-size: 1.25rem; letter-spacing: 0.02em; }
 .lv-page h2 + .lv-catbar { margin-top: var(--spacing-sm); }

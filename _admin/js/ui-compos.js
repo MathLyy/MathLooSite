@@ -41,6 +41,7 @@
         fgs: [],             // 'premiers-plans/x.png' (mltc/assets/premiers-plans)
         quais: [],           // png de mltc/assets/quais
         gares: [],           // png de mltc/assets/gares
+        gerbes: [],          // png de mltc/assets/gerbes (chasse-neige)
         assetsLoaded: false,
         railList: null,
         titleEl: null,
@@ -65,6 +66,7 @@
         if (!imgs.has(path)) {
             imgs.set(path, fileURL(path).then(u => u && new Promise(res => {
                 const im = new Image();
+                im.name = path;   // l'URL blob: perd le nom (gerbes de turbine)
                 im.onload = () => res(im);
                 im.onerror = () => res(null);
                 im.src = u;
@@ -160,6 +162,7 @@
         S.fgs = (await listPng('mltc/assets/premiers-plans')).map(n => 'premiers-plans/' + n);
         S.quais = await listPng('mltc/assets/quais');
         S.gares = await listPng('mltc/assets/gares');
+        S.gerbes = await listPng('mltc/assets/gerbes');
         S.assetsLoaded = true;
     }
 
@@ -259,6 +262,14 @@
                     const pf = st.platform || 'quai.png';
                     if (S.quais.indexOf(pf) < 0) errors.push('Quai introuvable dans mltc/assets/quais : ' + pf);
                     if (st.building && S.gares.indexOf(st.building) < 0) errors.push('Bâtiment introuvable dans mltc/assets/gares : ' + st.building);
+                }
+                const sn = c.snow;
+                if (sn && typeof sn === 'object') {
+                    if (!sn.track) warns.push('Chasse-neige sans voie enneigée.');
+                    else if (S.tracks.indexOf(sn.track) < 0) errors.push('Voie enneigée introuvable dans mltc/assets/voies : ' + sn.track);
+                    const spray = Array.isArray(sn.spray) ? sn.spray : [];
+                    if (!spray.length) warns.push('Chasse-neige sans gerbe.');
+                    spray.forEach(g => { if (S.gerbes.indexOf(g) < 0) errors.push('Gerbe introuvable dans mltc/assets/gerbes : ' + g); });
                 }
             });
         }
@@ -868,12 +879,19 @@
        Aperçu : la rame dessinée comme sur la page Trafic
        --------------------------------------------------------------------- */
     /* Décor de l'aperçu, comme sur la page Trafic : voie, caténaire ou
-       troisième rail (bas calé sur le bas de la voie), ou fil automatique. */
+       troisième rail (bas calé sur le bas de la voie), ou fil automatique,
+       et neige du chasse-neige. */
     async function sceneOf(cfg) {
         const track = await loadImage('mltc/assets/voies/' + (cfg.track || 'voie_bois.png'));
         const ds = Compo.decorSrc(cfg);
         const st = Compo.station(cfg);
+        const sn = Compo.snow(cfg);
         return {
+            snow: sn ? {
+                image: sn.track ? await loadImage(sn.track) : null,
+                spray: (await Promise.all(sn.spray.map(loadImage))).filter(Boolean),
+                x: sn.x, y: sn.y
+            } : null,
             track: track,
             decor: ds ? await loadImage(ds) : null,
             onTrack: Compo.decorOnTrack(S.file.data, cfg.decor),
@@ -891,15 +909,57 @@
         for (let x = 0; x < W; x += im.width) ctx.drawImage(im, x, y);
     }
 
+    /* Image répétée, limitée à la bande verticale x0 à x1. */
+    function tileBetween(ctx, im, y, x0, x1, W) {
+        if (x1 <= x0) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x0, 0, x1 - x0, ctx.canvas.height);
+        ctx.clip();
+        tileH(ctx, im, y, W);
+        ctx.restore();
+    }
+
+    /* Gerbe du chasse-neige, comme dans js/rames.js : centrée un peu en
+       arrière de la tête (nose, Compo.SPRAY_INSET), son bas sur le bas de
+       la voie (bottom). Dessinée pour un
+       train qui roule vers la gauche, retournée vers la droite. Une image
+       tirée au hasard. */
+    function sprayBox(snow) {
+        const sp = snow ? snow.spray : [];
+        return {
+            w: sp.reduce((m, im) => Math.max(m, im.width), 0),
+            h: sp.reduce((m, im) => Math.max(m, im.height), 0)
+        };
+    }
+
+    function drawSpray(ctx, snow, nose, bottom, dir) {
+        if (!snow || !snow.spray.length) return;
+        const im = snow.spray[Math.floor(Math.random() * snow.spray.length)];
+        const dx = Compo.sprayForward(im, snow.x);
+        const cx = nose + (dir === 'R' ? dx : -dx);
+        const left = Math.round(cx - im.width / 2), top = Math.round(bottom - snow.y - im.height);
+        ctx.save();
+        if (dir !== 'R') {
+            ctx.drawImage(im, left, top);
+        } else {
+            ctx.translate(left + im.width, top);
+            ctx.scale(-1, 1);
+            ctx.drawImage(im, 0, 0);
+        }
+        ctx.restore();
+    }
+
     function stationWidth(st) {
         if (!st) return 0;
         return st.platform ? st.platform.width * st.length : (st.building ? st.building.width : 0);
     }
 
-    /* Hauteur du décor et de la gare au-dessus du haut de la voie. */
+    /* Hauteur du décor, de la gare et de la neige au-dessus du haut de la voie. */
     function sceneRise(scene) {
         const trackH = scene.track ? scene.track.height : 8;
         let r = scene.decor ? scene.decor.height - trackH : 0;
+        if (scene.snow && scene.snow.image) r = Math.max(r, scene.snow.image.height - trackH);
         const st = scene.station;
         if (st) r = Math.max(r, (st.platform ? st.platform.height : 0) + (st.building ? st.building.height : 0));
         return r;
@@ -907,7 +967,8 @@
 
     /* Plans du fond, dans l'ordre de js/rames.js (Track.draw) : bâtiment de
        gare, caténaire, quai (atténués), voie, troisième rail. La gare est
-       centrée dans l'aperçu ; trackY = haut de la voie. */
+       centrée dans l'aperçu ; trackY = haut de la voie. Avec un chasse-neige
+       (scene.snow.edge : tête du train), la voie est enneigée devant la tête. */
     function drawBack(ctx, W, scene, trackY) {
         const trackH = scene.track ? scene.track.height : 8;
         const st = scene.station;
@@ -925,8 +986,20 @@
             for (let i = 0; i < st.length; i++) ctx.drawImage(st.platform, qx + i * st.platform.width, trackY - st.platform.height);
         }
         ctx.globalAlpha = 1;
-        if (scene.track) tileH(ctx, scene.track, trackY, W);
-        if (scene.decor && scene.onTrack) tileH(ctx, scene.decor, trackY + trackH - scene.decor.height, W);
+        const sn = scene.snow;
+        /* Avec un chasse-neige, le troisième rail passe derrière la voie. */
+        const railBehind = !!(scene.decor && scene.onTrack && sn);
+        if (railBehind) tileH(ctx, scene.decor, trackY + trackH - scene.decor.height, W);
+        if (sn && sn.image && sn.edge != null) {
+            const y0 = trackY - (sn.image.height - trackH);
+            const [snow0, snow1] = sn.dir === 'R' ? [sn.edge, W] : [0, sn.edge];
+            const [clear0, clear1] = sn.dir === 'R' ? [0, sn.edge] : [sn.edge, W];
+            tileBetween(ctx, sn.image, y0, snow0, snow1, W);
+            if (scene.track) tileBetween(ctx, scene.track, trackY, clear0, clear1, W);
+        } else if (scene.track) {
+            tileH(ctx, scene.track, trackY, W);
+        }
+        if (scene.decor && scene.onTrack && !railBehind) tileH(ctx, scene.decor, trackY + trackH - scene.decor.height, W);
     }
 
     async function renderStrip(list, dir, scene) {
@@ -943,22 +1016,30 @@
         const vw = v => v.coupler ? v.img.width - 2 * v.overlap : v.img.width;
         const width = vs.reduce((s, v) => s + vw(v), 0);
         const trainH = vs.reduce((h, v) => Math.max(h, v.img.height + (v.coupler ? v.bottom : 0)), 0);
-        const PAD = 30;
+        /* Place de la gerbe, centrée près de la tête, son bas sur le bas de la
+           voie : marge de chaque côté, hauteur au-dessus de la voie et en
+           dessous (décalage vertical négatif). */
+        const box = sprayBox(scene.snow);
+        const sx = box.w ? Math.abs(scene.snow.x) : 0, sy = box.h ? scene.snow.y : 0;
+        const PAD = Math.max(30, box.w ? Math.ceil(box.w / 2 + sx) + 10 : 0);
         const trackH = scene.track ? scene.track.height : 0;
-        const height = Math.max(trainH + 6, sceneRise(scene)) + trackH;
-        const ground = height - trackH;          // haut de la voie = sol des trains
+        const sprayRise = box.h ? box.h + sy - trackH : 0;
+        const below = Math.max(0, -sy);
+        const height = Math.max(trainH + 6, sceneRise(scene), sprayRise) + trackH + below;
+        const ground = height - trackH - below;  // haut de la voie = sol des trains
         const cv = el('canvas.cp-cv');
         cv.width = Math.max(1, width + 2 * PAD, stationWidth(scene.station) + 2 * PAD);
         cv.height = height;
         const ctx = cv.getContext('2d');
         ctx.imageSmoothingEnabled = false;
-        drawBack(ctx, cv.width, scene, ground);
+        const left0 = Math.round((cv.width - width) / 2);
+        const nose = dir === 'R' ? left0 + width : left0;
+        drawBack(ctx, cv.width, scene.snow ? Object.assign({}, scene, { snow: Object.assign({}, scene.snow, { edge: nose, dir: dir }) }) : scene, ground);
         if (scene.wire && trainH === 58) {
             ctx.fillStyle = '#646464';
             ctx.fillRect(0, ground - 59, cv.width, 1);
         }
         const couplers = [];
-        const left0 = Math.round((cv.width - width) / 2);
         let x = dir === 'R' ? left0 + width : left0;
         vs.forEach(v => {
             const w = vw(v);
@@ -968,6 +1049,7 @@
             else ctx.drawImage(v.img, left, ground - v.img.height);
         });
         couplers.forEach(([v, left]) => ctx.drawImage(v.img, left, ground - v.img.height - v.bottom));
+        drawSpray(ctx, scene.snow, nose, ground + trackH, dir);
         return { node: cv, width: width, count: vs.filter(v => !v.coupler).length, missing: missing };
     }
 
@@ -998,7 +1080,8 @@
         const a = await renderStrip(list, S.dir, scene);
         const b = stopChanges(cfg.stop) ? await renderStrip(Compo.afterStop(list, cfg.stop, opts), S.dir, scene) : null;
         const bg = cfg.background && Array.isArray(cfg.background.composition) && cfg.background.composition.length
-            ? await renderStrip(Compo.resolve(cfg.background.composition, { direction: bgDir(cfg.background.direction) }), S.dir, scene) : null;
+            ? await renderStrip(Compo.resolve(cfg.background.composition, { direction: bgDir(cfg.background.direction) }), S.dir,
+                Object.assign({}, scene, { snow: null })) : null;
         if (token !== S.pvToken) return;
 
         const put = (box, r) => {
@@ -1128,6 +1211,7 @@
         ed.appendChild(runCard(v));
         ed.appendChild(stopCard(v));
         ed.appendChild(stationCard(v));
+        ed.appendChild(snowCard(v));
         ed.appendChild(stationaryCard(v));
         ed.appendChild(bgCard(v));
         ed.appendChild(fgCard(v));
@@ -1428,6 +1512,73 @@
         });
     }
 
+    /* Gerbes de chasse-neige à turbine : gerbe_t1.png, gerbe_t2.png... */
+    const isTurbineSpray = g => /^gerbe_t/i.test(g);
+
+    /* Chasse-neige : voie enneigée devant la tête, gerbe collée à la tête. */
+    function snowCard(v) {
+        const sn = v.snow && typeof v.snow === 'object' ? v.snow : null;
+        const order = ['track', 'spray', 'x', 'y'];
+        const edit = (mut, redraw) => {
+            const s = C.clone(view().snow) || {};
+            mut(s);
+            setc('snow', s, redraw);
+        };
+        const so = (s, k, val) => sput(s, k, val, order);
+        const kids = [checkInput(!!sn, 'Chasse-neige : la voie est enneigée devant la tête du train, une gerbe jaillit à l’avant',
+            on => setc('snow', on ? {
+                track: S.tracks.indexOf('voie_neige.png') >= 0 ? 'voie_neige.png' : undefined,
+                spray: S.gerbes.filter(g => !isTurbineSpray(g))
+            } : undefined, true))];
+        if (sn) {
+            const tracks = S.tracks.slice();
+            if (sn.track && tracks.indexOf(sn.track) < 0) tracks.push(sn.track);
+            const cur = Array.isArray(sn.spray) ? sn.spray : [];
+            const gerbes = S.gerbes.concat(cur.filter(g => S.gerbes.indexOf(g) < 0));
+            const box = el('div.cp-countries');
+            gerbes.forEach(g => box.appendChild(checkInput(cur.indexOf(g) >= 0, g, on => edit(s => {
+                let arr = Array.isArray(s.spray) ? s.spray.slice() : [];
+                if (on) { if (arr.indexOf(g) < 0) arr.push(g); } else arr = arr.filter(x => x !== g);
+                arr = gerbes.filter(x => arr.indexOf(x) >= 0);
+                so(s, 'spray', arr.length ? arr : undefined);
+            }))));
+            if (!gerbes.length) box.appendChild(el('span.dim', { text: 'Aucune image dans mltc/assets/gerbes.' }));
+            const turb = cur.length > 0 && cur.every(isTurbineSpray);
+            const classic = cur.length > 0 && !cur.some(isTurbineSpray);
+            const kinds = [['classic', 'Classique (gerbe1, gerbe2...)'], ['turbine', 'Turbine (gerbe_t1, gerbe_t2...)']];
+            if (!turb && !classic) kinds.push(['', 'Personnalisée']);
+            kids.push(K.field('Type de gerbe', selectInput(kinds, turb ? 'turbine' : classic ? 'classic' : '',
+                val => {
+                    if (!val) return;
+                    edit(s => {
+                        const arr = S.gerbes.filter(g => isTurbineSpray(g) === (val === 'turbine'));
+                        so(s, 'spray', arr.length ? arr : undefined);
+                    }, true);
+                }),
+                'Choisit toutes les images de la famille ; les cases ci-dessous permettent d’ajuster. '
+                + 'Chasse-neige à turbine : gerbe_t*.png.'));
+            kids.push(el('div.cp-grid3', {}, [
+                K.field('Voie enneigée', selectInput([['', '(aucune)']].concat(tracks.map(t => [t, t])), sn.track || '',
+                    val => edit(s => so(s, 'track', val || undefined), true)),
+                    'Plus haute que la voie, calée sur son bas (mltc/assets/voies)'),
+                K.field('Décalage de la gerbe vers l’avant (px)', numInput(sn.x, '0', n => edit(s => so(s, 'x', n || undefined)), true),
+                    'Négatif : vers l’arrière du train'),
+                K.field('Décalage de la gerbe vers le haut (px)', numInput(sn.y, '0', n => edit(s => so(s, 'y', n || undefined)), true))
+            ]));
+            kids.push(K.field('Gerbe', box, 'Images de mltc/assets/gerbes, enchaînées dans l’ordre toutes les 0,06 s. '
+                + 'Classique : centrée 5 px en arrière de la tête du train. Turbine : devant la tête, son bord arrière 20 px dans le train. Le bas sur le bas de la voie.'));
+            kids.push(el('div.cp-hint', { text: 'Le véhicule de tête (ligne 1 de la composition) porte la gerbe. '
+                + 'La gerbe s’estompe en accélérant et en freinant, et disparaît à l’arrêt ; un troisième rail passe derrière la voie. '
+                + '« Nouveau tirage » change l’image de l’aperçu.' }));
+        }
+        const meta = sn ? [sn.track || 'sans voie enneigée',
+            (Array.isArray(sn.spray) ? sn.spray.length : 0) + ' image(s) de gerbe'].join(' · ') : 'non';
+        return card('snow', 'Chasse-neige', meta, el('div', {}, kids), {
+            open: !!sn,
+            actions: overrides('snow') ? [resetBtn('snow')] : []
+        });
+    }
+
     function stationaryCard(v) {
         const ss = v.start_stationary && typeof v.start_stationary === 'object' ? v.start_stationary : null;
         const edit = mut => { const s = C.clone(view().start_stationary) || {}; mut(s); setc('start_stationary', s); };
@@ -1672,7 +1823,8 @@
     }
 
     /* ---------------------------------------------------------------------
-       Images de mltc/assets : décors, voies, attelages, premiers plans.
+       Images de mltc/assets : décors, voies, quais, gares, gerbes,
+       attelages, premiers plans.
        Importées et supprimées directement sur le disque (hors Enregistrer).
        --------------------------------------------------------------------- */
     const ASSET_KINDS = [
@@ -1695,6 +1847,13 @@
             hint: 'Bâtiment voyageurs posé sur le quai, au fond, atténué, derrière les trains d’arrière-plan.'
         },
         {
+            key: 'gerbes', title: 'Gerbes', sub: 'chasse-neige', dir: 'mltc/assets/gerbes',
+            hint: 'Neige projetée par un chasse-neige (carte « Chasse-neige » d’un train), dessinée pour un train qui roule vers la gauche '
+                + '(retournée vers la droite) et posée sur le train : centrée 5 px en arrière de la tête, le bas de l’image sur le bas de la voie. '
+                + 'Les images d’une même gerbe s’enchaînent dans l’ordre (1, 2, 3... puis retour à 1) toutes les 0,06 s. '
+                + 'Les gerbe_t*.png sont celles des chasse-neige à turbine.'
+        },
+        {
             key: 'couplers', title: 'Attelages', dir: 'mltc/assets', match: n => /couple/i.test(n),
             hint: 'Pièce posée entre deux rames (« + Attelage » d’une composition). Le nom du fichier doit contenir « couple ».'
         },
@@ -1710,6 +1869,7 @@
         if (kind.key === 'couplers') return S.assets.filter(kind.match);
         if (kind.key === 'quais') return S.quais;
         if (kind.key === 'gares') return S.gares;
+        if (kind.key === 'gerbes') return S.gerbes;
         return S.fgs.map(x => x.slice('premiers-plans/'.length));
     }
 
@@ -1721,7 +1881,9 @@
         const hit = c => {
             if (!c || typeof c !== 'object') return false;
             if (kind === 'decors') return c.decor === name;
-            if (kind === 'tracks') return c.track === name;
+            const sn = c.snow && typeof c.snow === 'object' ? c.snow : null;
+            if (kind === 'tracks') return c.track === name || (!!sn && sn.track === name);
+            if (kind === 'gerbes') return !!sn && Array.isArray(sn.spray) && sn.spray.indexOf(name) >= 0;
             if (kind === 'quais') return !!c.station && typeof c.station === 'object' && (c.station.platform || 'quai.png') === name;
             if (kind === 'gares') return !!c.station && typeof c.station === 'object' && c.station.building === name;
             if (kind === 'fgs') {

@@ -19,7 +19,8 @@ window.MLTC_CIRCULATIONS = {
     "Train d'arrière-plan : background.direction vaut L, R, any (défaut) ou opposite (sens contraire du train principal, même quand celui-ci est tiré au hasard). background.name est un intitulé facultatif, affiché assombri à côté de celui du train principal, avec background.service pour lui donner un autre service que celui du principal (la voie reste alors tant que le fond circule). background.delay décale son apparition : un nombre de secondes (négatif : avant le train principal) ou \"random\" pour un tirage entre -3 et 3 s à chaque passage.",
     "Carte : name, route (liste des gares), detail (matériel) et countries sont facultatifs. Sans countries, le train ne circule que sur la page Trafic.",
     "Pays reconnus : France, Royaume-Uni, Belgique, Pays-Bas, Luxembourg, Allemagne, Danemark, Espagne, Italie, Autriche, République tchèque, Suisse.",
-    "Animation : direction (L, R ou any, défaut any), speed (km/h), track (image de mltc/assets/voies/, défaut voie_bois.png), decor, reverse_composition, reverse_departure, start_stationary, starting_speed, y_offset, background, foreground.",
+    "Animation : direction (L, R ou any, défaut any), speed (km/h), track (image de mltc/assets/voies/, défaut voie_bois.png), decor, reverse_composition, reverse_departure, start_stationary, starting_speed, y_offset, background, foreground, snow.",
+    "Chasse-neige : snow {track, spray, x, y}. La voie enneigée (track, image de mltc/assets/voies/, plus haute que la voie et calée sur son bas) couvre la voie devant la tête du train et disparaît à son passage. La gerbe (spray, images de mltc/assets/gerbes/ dessinées pour un train qui roule vers la droite, retournées vers la gauche, tirées au hasard) est centrée 25 px en arrière de la tête du train, son bas sur le bas de la voie, puis décalée de x pixels vers l'avant et de y vers le haut ; elle s'estompe en accélérant et en freinant, et disparaît à l'arrêt. Un troisième rail passe derrière la voie.",
     "Décor : decor est une image de mltc/assets/decors/ répétée le long de la voie. Une caténaire passe derrière la voie, atténuée ; un troisième rail est posé sur la voie (réglage \"on_track\" dans la clé decors ci-dessous). false pour aucun décor ; sans decor, un simple fil passe au-dessus des engins de 58 px. Se règle aussi par service dans defaults.",
     "Gare : station {at, length, platform, building, building_x}. Le quai (platform, image de mltc/assets/quais/, défaut quai.png) est répété length fois et posé sur la voie ; le bâtiment (building, image de mltc/assets/gares/) est centré sur le quai, décalé de building_x pixels. at : \"50%\" place le centre du quai, un nombre son bord gauche. Quai et bâtiment sont atténués, au fond, derrière les trains d'arrière-plan.",
     "decors : réglages des images de décor. \"on_track\": true pour un décor posé sur la voie (troisième rail) plutôt que derrière elle (caténaire).",
@@ -260,7 +261,7 @@ window.MLTC_CIRCULATIONS = {
         "detail": "Class 91 Alsace + Mk4 Alsace \"Intercity 225\"",
         "countries": ["Suisse", "France"],
         "composition": [
-          "xpress/A-XCL91als.png>xpress/A-XCL91als_R.png",
+          "xpress/A-XClass91als.png>xpress/A-XClass91als_R.png",
           "2*xpress/C-XMk4FOals.png",
           "xpress/C-XMk4RFMals.png",
           "5*xpress/C-XMk4TSOals.png",
@@ -271,7 +272,7 @@ window.MLTC_CIRCULATIONS = {
         "reverse_composition": true,
         "background": {
           "composition": [
-            "xpress/A-XCL91als.png>xpress/A-XCL91als_R.png",
+            "xpress/A-XClass91als.png>xpress/A-XClass91als_R.png",
             "2*xpress/C-XMk4FOals.png",
             "xpress/C-XMk4RFMals.png",
             "5*xpress/C-XMk4TSOals.png",
@@ -364,7 +365,7 @@ window.MLTC_CIRCULATIONS = {
         "detail": "Class 68 + Mk4",
         "countries": ["Royaume-Uni"],
         "composition": [
-          "xpress/A-XCL68.png",
+          "xpress/A-XClass68.png",
           "2*xpress/C-XMk4FO.png",
           "xpress/C-XMk4RFM.png",
           "4*xpress/C-XMk4TSO.png",
@@ -374,13 +375,13 @@ window.MLTC_CIRCULATIONS = {
         "variants": [
           {
             "composition": [
-              "xpress/A-XCL89.png",
+              "xpress/A-XClass89.png",
               "2*xpress/C-XMk4FO.png",
               "xpress/C-XMk4RFM.png",
               "4*xpress/C-XMk4TSO.png",
               "xpress/C-XMk4DVT_R.png>xpress/C-XMk4DVT.png"
             ],
-            "stop": {"at": 400, "duration": 3, "loco_change": "xpress/A-XCL68.png"}
+            "stop": {"at": 400, "duration": 3, "loco_change": "xpress/A-XClass68.png"}
           }
         ]
       },
@@ -438,7 +439,7 @@ window.MLTC_CIRCULATIONS = {
         "detail": "Class 91 + Mk4 \"Intercity 225\"",
         "countries": ["Royaume-Uni"],
         "composition": [
-          "xpress/A-XCL91.png>xpress/A-XCL91_R.png",
+          "xpress/A-XClass91.png>xpress/A-XClass91_R.png",
           "2*xpress/C-XMk4FO.png",
           "xpress/C-XMk4RFM.png",
           "5*xpress/C-XMk4TSO.png",
@@ -450,7 +451,7 @@ window.MLTC_CIRCULATIONS = {
         "background": {
           "name": "HLP",
           "service": "MLCC",
-          "composition": ["mlcc/A-MLCCCL67_s.png", "mlcc/A-MLCCCL67.png"],
+          "composition": ["mlcc/A-MLCCClass67_s.png", "mlcc/A-MLCCClass67.png"],
           "direction": "opposite",
           "speed": 100,
           "chance": 50,
@@ -521,6 +522,65 @@ window.MLTC_CIRCULATIONS = {
         "composition": ["xpress/A-XS252.png", "xpress/C-XTalgoVI.png"],
         "speed": 200,
         "track": "voie_beton.png"
+      },
+      {
+        "detail": "Rh 4010",
+        "countries": ["Autriche"],
+        "composition": ["xpress/B-X4010.png"],
+        "speed": 150
+      },
+      {
+        "name": "El Vasco / Le Basque / Euskara",
+        "route": [
+          "Bordeaux",
+          "Dax",
+          "Bayonne",
+          "Biarritz",
+          "Hendaye",
+          "Irun",
+          "Errenteria",
+          "Donostia-San Sebastián",
+          "Tolosa",
+          "Beasain",
+          "Zumarraga",
+          "Pamplona-Iruña"
+        ],
+        "detail": "BB 8500 + Talgo VI",
+        "countries": ["France"],
+        "composition": ["xpress/A-XBB8500.png", "xpress/C-XTalgoVI.png"],
+        "speed": 140,
+        "variants": [
+          {
+            "speed": 60,
+            "stop": {"at": "50%", "duration": 5, "loco_change": "xpress/A-XS252.png", "detach_count": 1},
+            "station": {"at": "50%", "length": 7}
+          },
+          {
+            "detail": "S-252 + Talgo VI",
+            "countries": ["Espagne"],
+            "composition": ["xpress/A-XS252.png", "xpress/C-XTalgoVI.png"],
+            "speed": 110
+          }
+        ]
+      },
+      {
+        "route": [
+          "London",
+          "Haddenham & Thame Parkway",
+          "Bicester",
+          "Banbury",
+          "Leamington Spa",
+          "Warwick",
+          "Warwick Parkway",
+          "Dorridge",
+          "Solihull",
+          "Birmingham"
+        ],
+        "detail": "Class 68 + Mk5A",
+        "countries": ["Royaume-Uni"],
+        "composition": ["xpress/A-XClass68.png", "xpress/C-XMk5A_R.png>xpress/C-XMk5A.png"],
+        "speed": 160,
+        "reverse_composition": true
       }
     ],
     "Nocrail": [
@@ -582,11 +642,11 @@ window.MLTC_CIRCULATIONS = {
         "countries": ["France"],
         "composition": [
           "nocrail/A-NRBB25500.png",
-          "nocrail/A-NRCL43.png>nocrail/A-NRCL43_R.png",
+          "nocrail/A-NRClass43.png>nocrail/A-NRClass43_R.png",
           "4*nocrail/C-NRMk4NS.png",
           "nocrail/C-NRMk3RFM.png",
           "6*nocrail/C-NRMk3SLEP.png",
-          "nocrail/A-NRCL43_R.png>nocrail/A-NRCL43.png"
+          "nocrail/A-NRClass43_R.png>nocrail/A-NRClass43.png"
         ],
         "speed": 200
       },
@@ -637,7 +697,7 @@ window.MLTC_CIRCULATIONS = {
         "name": "Glasgow - Strasbourg",
         "countries": ["Royaume-Uni", "France"],
         "composition": [
-          "nocrail/A-NRCL92.png",
+          "nocrail/A-NRClass92.png",
           "nocrail/C-NRMk3RFM.png",
           "4*nocrail/C-NRMk4NS.png",
           "nocrail/C-NRMk4NSvs.png",
@@ -725,21 +785,21 @@ window.MLTC_CIRCULATIONS = {
         "countries": ["France", "Allemagne"],
         "composition": [
           "nocrail/A-NRBR181.2.png",
-          "nocrail/A-NRCL43.png>nocrail/A-NRCL43_R.png",
+          "nocrail/A-NRClass43.png>nocrail/A-NRClass43_R.png",
           "5*nocrail/C-NRMk3SLEP.png",
           "nocrail/C-NRMk3RFM.png",
           "3*nocrail/C-NRMk4NS.png",
-          "nocrail/A-NRCL43_R.png"
+          "nocrail/A-NRClass43_R.png"
         ],
         "speed": 160,
         "variants": [
           {
             "composition": [
-              "nocrail/A-NRCL43.png>nocrail/A-NRCL43_R.png",
+              "nocrail/A-NRClass43.png>nocrail/A-NRClass43_R.png",
               "5*nocrail/C-NRMk3SLEP.png",
               "nocrail/C-NRMk3RFM.png",
               "3*nocrail/C-NRMk4NS.png",
-              "nocrail/A-NRCL43_R.png"
+              "nocrail/A-NRClass43_R.png"
             ]
           }
         ]
@@ -763,7 +823,7 @@ window.MLTC_CIRCULATIONS = {
         "detail": "Class 92 (→ Lille) / BR 186 (Lille →) + UIC-F + Mk3 + Mk4",
         "countries": ["Royaume-Uni", "France"],
         "composition": [
-          "nocrail/A-NRCL92.png",
+          "nocrail/A-NRClass92.png",
           "5*nocrail/C-NRUICFVL.png",
           "nocrail/C-NRMk3RFM.png",
           "4*nocrail/C-NRUICFB8c.png",
@@ -841,7 +901,7 @@ window.MLTC_CIRCULATIONS = {
         ],
         "detail": "Class 377/7",
         "countries": ["Royaume-Uni"],
-        "composition": ["2*tr/B-TRCL377.7.png"],
+        "composition": ["2*tr/B-TRClass377.7.png"],
         "speed": 160
       },
       {
@@ -934,7 +994,7 @@ window.MLTC_CIRCULATIONS = {
         "speed": 140
       },
       {
-        "composition": ["1-3*tr/B-TRCL150.png"],
+        "composition": ["1-3*tr/B-TRClass150.png"],
         "speed": 140
       },
       {
@@ -953,12 +1013,12 @@ window.MLTC_CIRCULATIONS = {
         ],
         "detail": "Class 132",
         "countries": ["Royaume-Uni"],
-        "composition": ["1-3*tr/B-TRCL132.png"],
+        "composition": ["1-3*tr/B-TRClass132.png"],
         "speed": 61,
         "stop": {"at": "50%", "duration": 5},
         "station": {"at": "60%", "length": 3},
         "background": {
-          "composition": ["tr/B-TRCL150.png"],
+          "composition": ["tr/B-TRClass150.png"],
           "speed": 80,
           "chance": 50,
           "start_stationary": {"at": "50%"}
@@ -972,13 +1032,13 @@ window.MLTC_CIRCULATIONS = {
         "route": ["Edinburgh", "Linlithgow", "Falkirk", "Glasgow"],
         "detail": "Class 377/7",
         "countries": ["Royaume-Uni"],
-        "composition": ["tr/B-TRCL377.7.png"]
+        "composition": ["tr/B-TRClass377.7.png"]
       },
       {
         "route": ["London", "Woking", "Guildford", "Haslemere", "Petersfield", "Havant", "Portsmouth"],
         "detail": "UM Class 377/3",
         "countries": ["Royaume-Uni"],
-        "composition": ["3*tr/B-TRCL377.3.png"]
+        "composition": ["3*tr/B-TRClass377.3.png"]
       },
       {
         "route": [
@@ -999,7 +1059,7 @@ window.MLTC_CIRCULATIONS = {
         "detail": "Class 57 + Mk2",
         "countries": ["Royaume-Uni"],
         "composition": [
-          "tr/A-TRCL57.png",
+          "tr/A-TRClass57.png",
           "tr/C-TRMk2FO.png",
           "3*tr/C-TRMk2TSO.png",
           "tr/C-TRMk2DBSO_R.png>tr/C-TRMk2DBSO.png"
@@ -1180,6 +1240,38 @@ window.MLTC_CIRCULATIONS = {
         "decor": "3R.png"
       },
       {
+        "name": "Train Jaune (basse saison)",
+        "route": [
+          "Villefranche - Vernet-les-Bains",
+          "Serdinya",
+          "Joncet",
+          "Olette - Canaveilles les Bains",
+          "Nyer",
+          "Thuès - Les Bains",
+          "Thuès Carença",
+          "Fontpédrouse - Saint-Thomas-Les-Bains",
+          "Sauto",
+          "Planès",
+          "Mont-Louis - La Cabanasse",
+          "Bolquère - Eyne",
+          "Font-Romeu-Odeillo-Via",
+          "Estavar",
+          "Saillagouse",
+          "Err",
+          "Sainte-Léocadie",
+          "Osséja",
+          "Bourg-Madame",
+          "Ur Les Escaldes",
+          "Enveitg - Bena Fanes",
+          "Latour-de-Carol"
+        ],
+        "detail": "Z 150",
+        "countries": ["France"],
+        "composition": ["tr/MB-TRZ100.png", "0-1*tr/MC-TRZR20000.png", "tr/MB-TRZ100.png"],
+        "speed": 40,
+        "decor": "3R.png"
+      },
+      {
         "route": [
           "Zaragoza",
           "Miraflores",
@@ -1200,15 +1292,65 @@ window.MLTC_CIRCULATIONS = {
         "detail": "S-594",
         "countries": ["Espagne"],
         "composition": ["1-2*tr/B-TRS594.png"]
+      },
+      {
+        "name": "Train Jaune",
+        "route": [
+          "Villefranche - Vernet-les-Bains",
+          "Serdinya",
+          "Joncet",
+          "Olette - Canaveilles les Bains",
+          "Nyer",
+          "Thuès - Les Bains",
+          "Thuès Carença",
+          "Fontpédrouse - Saint-Thomas-Les-Bains",
+          "Sauto",
+          "Planès",
+          "Mont-Louis - La Cabanasse",
+          "Bolquère - Eyne",
+          "Font-Romeu-Odeillo-Via",
+          "Estavar",
+          "Saillagouse",
+          "Err",
+          "Sainte-Léocadie",
+          "Osséja",
+          "Bourg-Madame",
+          "Ur Les Escaldes",
+          "Enveitg - Bena Fanes",
+          "Latour-de-Carol"
+        ],
+        "detail": "Z 100 + Remorques",
+        "countries": ["France"],
+        "composition": [
+          "tr/MB-TRTJZ100_R.png>tr/MB-TRTJZ100.png",
+          "1-2*SHUFFLE{tr/MC-TRTJZR20000Nord.png>tr/MC-TRTJZR20000Nord_R.png, tr/MC-TRTJZR20000.png>tr/MC-TRTJZR20000_R.png}",
+          "1-2*SHUFFLE{tr/MC-TRTJZR20000Baladeuses.png>tr/MC-TRTJZR20000Baladeuses_R.png, tr/MC-TRTJZR20000Baladeuses_R.png>tr/MC-TRTJZR20000Baladeuses.png}",
+          "1-2*SHUFFLE{tr/MC-TRTJZR20000_R.png>tr/MC-TRTJZR20000.png, tr/MC-TRTJZR20000Nord_R.png>tr/MC-TRTJZR20000Nord.png, tr/MC-TRTJZR20000Nord.png>tr/MC-TRTJZR20000Nord_R.png, tr/MC-TRTJZR20000.png>tr/MC-TRTJZR20000_R.png}",
+          "1-2*SHUFFLE{tr/MB-TRTJZ100.png>tr/MB-TRTJZ100_R.png, tr/MB-TRTJZ100_R.png>tr/MB-TRTJZ100.png}"
+        ],
+        "speed": 40,
+        "decor": "3R.png",
+        "reverse_composition": true
+      },
+      {
+        "detail": "ABDe 4/4 + VU II + Fourgon postal",
+        "countries": ["Suisse"],
+        "composition": [
+          "tr/B-TRABDe44.png",
+          "2*tr/C-TRVUIIB.png",
+          "mlup/D-MLUPZ350.png>mlup/D-MLUPZ350_R.png"
+        ]
       }
     ],
     "Vivarail": [
       {
+        "name": "Benelux",
+        "route": ["Amsterdam", "Rotterdam", "Antwerp", "Bruxelles", "Liège", "Luxembourg"],
         "detail": "Série 1600 Benelux + Voitures Grand Confort",
         "countries": ["Pays-Bas", "Luxembourg", "Belgique"],
         "composition": [
           "vivarail/A-VNS1600BNL.png",
-          "6*vivarail/C-VA2t6u.png",
+          "5*vivarail/C-VA2t6u.png",
           "vivarail/C-VA3rtux.png",
           "4*vivarail/C-VA9½tu.png",
           "vivarail/C-VB5Dux_R.png>vivarail/C-VB5Dux.png"
@@ -1217,7 +1359,8 @@ window.MLTC_CIRCULATIONS = {
         "reverse_composition": true
       },
       {
-        "name": "Strasbourg - Londres",
+        "route": ["Strasbourg", "Paris", "Lille", "London"],
+        "detail": "e300",
         "countries": ["France", "Royaume-Uni"],
         "composition": ["vivarail/B-Ve300.png"],
         "speed": 300,
@@ -1229,7 +1372,15 @@ window.MLTC_CIRCULATIONS = {
         "countries": ["France", "Belgique"],
         "composition": ["vivarail/B-VTGVPBA.png"],
         "speed": 320,
+        "track": "voie_beton.png",
         "reverse_composition": true
+      },
+      {
+        "route": ["Roma", "Firenze", "Bologna", "Milano", "Zürich", "Basel", "Strasbourg"],
+        "detail": "TGV PBKA",
+        "countries": ["Italie", "Suisse", "France"],
+        "composition": ["vivarail/B-VTGVPBKA.png", {"coupler": "TGVcouple.png"}, "vivarail/B-VTGVPBKA.png"],
+        "speed": 160
       }
     ],
     "Frail": [
@@ -1253,20 +1404,50 @@ window.MLTC_CIRCULATIONS = {
         "speed": 160
       },
       {
+        "name": "Tours",
+        "detail": "BB 25500 + VR2N",
         "countries": ["France"],
         "composition": [
           "frail/C-FRVB2N_Bx.png>frail/C-FRVB2N_Bx_R.png",
-          "4-6*frail/C-FRVB2N_B.png",
+          "3-5*frail/C-FRVB2N_B.png",
           "frail/A-FRBB25500.png"
+        ],
+        "reverse_composition": true
+      },
+      {
+        "name": "Clermont-Ferrand",
+        "detail": "BR 245 + DoSto",
+        "countries": ["France"],
+        "composition": [
+          "frail/C-FRDBbzfa761.2.png>frail/C-FRDBbzfa761.2_R.png",
+          "2-3*frail/C-FRDBZa751.0.png",
+          "frail/A-FRBR245.png"
         ]
       }
     ],
     "Urbahn": [
       {
         "name": "Lausanne",
+        "detail": "Re 450",
         "countries": ["Suisse"],
         "composition": ["2*urbahn/B-UBRe450NDW.png|urbahn/B-UBRe450NDW_R.png"],
         "speed": 130
+      },
+      {
+        "name": "Innsbruck",
+        "detail": "Rh 4024",
+        "countries": ["Autriche"],
+        "composition": ["2*urbahn/B-UBatRh4024.png"]
+      },
+      {
+        "name": "Stuttgart",
+        "detail": "BR 143 + DoSto",
+        "countries": ["Allemagne"],
+        "composition": [
+          "urbahn/A-UBBR143.png",
+          "1-5*urbahn/C-UBDBZa751.0.png",
+          "urbahn/C-UBDBbzfa761.2_R.png>urbahn/C-UBDBbzfa761.2.png"
+        ]
       }
     ],
     "Intracity": [
@@ -1292,6 +1473,7 @@ window.MLTC_CIRCULATIONS = {
       {
         "name": "Reims",
         "route": ["Reims", "Franchet d'Esperey", "Reims Maison Blanche", "Champagne-Ardenne TGV"],
+        "countries": ["France"],
         "composition": ["2*intracity/B-IC250.png"],
         "direction": "L",
         "speed": 100,
@@ -1305,8 +1487,18 @@ window.MLTC_CIRCULATIONS = {
         }
       },
       {
+        "name": "Avignon",
+        "detail": "TTFS",
+        "countries": ["France"],
         "composition": ["intracity/B-ICTTFS.png"],
         "speed": 100
+      },
+      {
+        "name": "London",
+        "countries": ["Royaume-Uni"],
+        "composition": ["2*intracity/B-ICClass482.png"],
+        "speed": 80,
+        "decor": "3R.png"
       }
     ],
     "SanGo!": [
@@ -1622,7 +1814,7 @@ window.MLTC_CIRCULATIONS = {
       {
         "name": "Troncs",
         "countries": ["France"],
-        "composition": ["mlcc/A-MLCCCL67_s.png", "10*mlcc/D-MLCCRC4.png"],
+        "composition": ["mlcc/A-MLCCClass67_s.png", "10*mlcc/D-MLCCRC4.png"],
         "speed": 100
       },
       {
@@ -1633,7 +1825,7 @@ window.MLTC_CIRCULATIONS = {
         "name": "Diffus",
         "countries": ["France"],
         "composition": [
-          "SHUFFLE{mlcc/A-MLCCBB8500.png, mlcc/A-MLCCCL58.png, mlcc/A-MLCCNS1200.png, mlcc/A-MLCCBB37000.png, mlcc/A-MLCCBB27000.png, mlcc/A-MLCCBB26000.png, mlcc/A-MLCCBB25500.png, mlcc/A-MLCCBB7200.png}",
+          "SHUFFLE{mlcc/A-MLCCBB8500.png, mlcc/A-MLCCClass58.png, mlcc/A-MLCCNS1200.png, mlcc/A-MLCCBB37000.png, mlcc/A-MLCCBB27000.png, mlcc/A-MLCCBB26000.png, mlcc/A-MLCCBB25500.png, mlcc/A-MLCCBB7200.png}",
           "18-30*SHUFFLE{mlcc/D-MLCC_PFcs6541_1.png, mlcc/D-MLCC_PFcs6541_2.png, mlcc/D-MLCC_PEaos_2.png, mlcc/D-MLCC_PEaos_1.png, mlcc/D-MLCC_PGS58_Blanc.png, mlcc/D-MLCC_PGS58_Bleu.png, mlcc/D-MLCC_PGS58_Orange.png, mlcc/D-MLCC_PGS58_Rouge.png, mlcc/D-MLCC_PGS58_BleuMarine.png, mlcc/D-MLCC_PGS58_Pourpre.png, mlcc/D-MLCC_PS58_VertForet.png, mlcc/D-MLCC_PS58_Orange.png, mlcc/D-MLCC_PS58_Vert.png, mlcc/D-MLCC_PS58_Fuschia.png, mlcc/D-MLCC_PKs70.6.png, mlcc/D-MLCC_PLaais.png, mlcc/D-MLCC_PUcs.png, mlcc/D-MLCC_PShimmns.png, mlcc/D-MLCCFalrrs152.png, mlcc/D-MLCCEaos.png, mlcc/D-MLCCFcs6541.png, mlcc/D-MLCCLaais.png, mlcc/D-MLCCSggrss80'.png}"
         ],
         "speed": 100,
@@ -1657,19 +1849,19 @@ window.MLTC_CIRCULATIONS = {
         "name": "Coils",
         "detail": "Class 60 + Wagons téléscopiques",
         "countries": ["Royaume-Uni"],
-        "composition": ["mlcc/A-MLCCCL60.png", "18-28*SHUFFLE{mlcc/D-MLCC_PKIA.png, mlcc/D-MLCCKIA.png}"],
+        "composition": ["mlcc/A-MLCCClass60.png", "18-28*SHUFFLE{mlcc/D-MLCC_PKIA.png, mlcc/D-MLCCKIA.png}"],
         "speed": 100
       },
       {
         "name": "Ferraille",
         "detail": "Class 77 + Tombereaux",
         "countries": ["Royaume-Uni"],
-        "composition": ["mlcc/A-MLCCCL77.png", "20-36*SHUFFLE{mlcc/D-MLCC_PJNA.png, mlcc/D-MLCCJNA.png}"],
+        "composition": ["mlcc/A-MLCCClass77.png", "20-36*SHUFFLE{mlcc/D-MLCC_PJNA.png, mlcc/D-MLCCJNA.png}"],
         "speed": 100,
         "background": {
           "service": "Xpress",
           "composition": [
-            "xpress/A-XCL68.png",
+            "xpress/A-XClass68.png",
             "2*xpress/C-XMk4FO.png",
             "xpress/C-XMk4RFM.png>xpress/C-XMk4RFM_R.png",
             "4*xpress/C-XMk4TSO.png"
@@ -1683,7 +1875,7 @@ window.MLTC_CIRCULATIONS = {
         "detail": "Trémies",
         "countries": ["Royaume-Uni"],
         "composition": [
-          "SHUFFLE{mlcc/A-MLCCCL90.png, boreale/A-BLCL57.png, mlcc/A-MLCCCL37.png, mlcc/A-MLCCCL58.png, mlcc/A-MLCCCL60.png, mlcc/A-MLCCCL67.png, mlcc/A-MLCCCL67_s.png}",
+          "SHUFFLE{mlcc/A-MLCCClass90.png, boreale/A-BLClass57.png, mlcc/A-MLCCClass37.png, mlcc/A-MLCCClass58.png, mlcc/A-MLCCClass60.png, mlcc/A-MLCCClass67.png, mlcc/A-MLCCClass67_s.png}",
           "14-22*SHUFFLE{mlcc/D-MLCCHYA.png, mlcc/D-MLCC_PHYA.png}"
         ],
         "speed": 100
@@ -1694,46 +1886,79 @@ window.MLTC_CIRCULATIONS = {
         "name": "HighSpeedPost",
         "route": ["Hamburg", "Frankfurt"],
         "detail": "TGV Postal tritension",
-        "countries": ["Allemagne"],
+        "countries": ["Allemagne", "France"],
         "composition": ["mlup/B-MLUPTGVP_DE.png"],
         "speed": 160
       },
       {
-        "composition": ["mlup/B-MLUPX2200P.png"],
+        "name": "Auvergne",
+        "detail": "X 2200 Postal",
+        "countries": ["France"],
+        "composition": ["1-2*mlup/B-MLUPX2200P.png"],
         "speed": 130
       },
       {
+        "name": "Aquitaine",
+        "detail": "mP3000 + Fourgons",
+        "countries": ["France"],
         "composition": [
           "mlup/B-MLUPmP3000.png",
-          "1-3*SHUFFLE{mlup/D-MLUPHbbkkss.png, mlup/D-MLUPZ350_R.png, mlup/D-MLUPZ350.png>mlup/D-MLUPZ350_R.png}"
+          "3-6*SHUFFLE{mlup/D-MLUPHbbkkss.png, mlup/D-MLUPZ350_R.png, mlup/D-MLUPZ350.png>mlup/D-MLUPZ350_R.png}"
         ],
-        "speed": 120
+        "speed": 120,
+        "decor": "cat1500V.png"
       },
       {
+        "name": "Toscana",
+        "countries": ["Italie"],
         "composition": ["1-3*mlup/B-MLUPAMP.png"],
         "speed": 120
       },
       {
-        "name": "MLUP Isère",
+        "name": "Rhône-Alpes",
         "detail": "BB 25500 + PE26 + PA26",
         "countries": ["France"],
         "composition": ["mlup/A-MLUPBB25500PRD.png", "5-10*SHUFFLE{mlup/C-MLUPPE26.png, mlup/C-MLUPPA26.png}"],
         "speed": 140
       },
       {
+        "name": "Bavière",
+        "detail": "D.445 + Hbbkkss",
+        "countries": ["Allemagne"],
         "composition": ["mlup/A-MLUPD445.png", "4-6*mlup/D-MLUPHbbkkss.png"],
         "speed": 100
       },
       {
-        "composition": ["SHUFFLE{mlup/B-MLUPTGVP_DE.png, mlup/B-MLUPTGVP_FR.png, mlup/B-MLUPTGVP_NL.png}"],
-        "speed": 300,
+        "name": "HighSpeedPost",
+        "detail": "TGV Postal tritension",
+        "countries": ["Pays-Bas", "Allemagne"],
+        "composition": ["mlup/B-MLUPTGVP_NL.png"],
+        "speed": 270,
         "track": "voie_beton.png"
+      },
+      {
+        "name": "Edinburgh",
+        "detail": "Class 08 + Mk1 BG",
+        "countries": ["Royaume-Uni"],
+        "composition": ["mlup/A-MLUPClass08.png>mlup/A-MLUPClass08_R.png", "2-5*mlup/C-MLUPMk1BG.png"],
+        "speed": 40
+      },
+      {
+        "name": "Midtjylland",
+        "detail": "D.445 + PE 26",
+        "countries": ["Danemark"],
+        "composition": ["mlup/A-MLUPD445.png", "6*mlup/C-MLUPPE26.png"],
+        "speed": 120
       }
     ],
     "MLTC Infrastructures": [
       {
+        "name": "Contrôle de l'infrastructure",
+        "detail": "DU 84",
+        "countries": ["France"],
         "composition": ["mltci/B-MLTCIDU84.png>mltci/B-MLTCIDU84_R.png", "0-1*mltci/C-MLTCIMauzinette.png"],
-        "speed": 60
+        "speed": 60,
+        "station": {"at": "20%", "length": 2, "building": "3-BV_PLM_3e.png", "building_x": -200}
       },
       {
         "name": "Contrôle de l'infrastructure",
@@ -1755,13 +1980,26 @@ window.MLTC_CIRCULATIONS = {
         "countries": ["France"],
         "composition": ["mltci/A-MLTCICNS.png", "mltci/A-MLTCIBB62400.png"],
         "direction": "L",
-        "speed": 80
+        "speed": 20,
+        "track": "voie_deneige.png",
+        "snow": {
+          "track": "voie_neige2.png",
+          "spray": [
+            "gerbe_t1.png",
+            "gerbe_t2.png",
+            "gerbe_t3.png",
+            "gerbe_t4.png",
+            "gerbe_t5.png",
+            "gerbe_t6.png",
+            "gerbe_t7.png"
+          ]
+        }
       },
       {
         "name": "Contrôle de l'infrastructure",
         "detail": "Class 153 Infra",
         "countries": ["Royaume-Uni"],
-        "composition": ["mltci/B-MLTCICL153.png"],
+        "composition": ["mltci/B-MLTCIClass153.png"],
         "speed": 100
       },
       {
@@ -1769,8 +2007,328 @@ window.MLTC_CIRCULATIONS = {
         "detail": "Iris 320",
         "countries": ["France"],
         "composition": ["mltci/B-MLTCIIRIS320.png"],
-        "speed": 320,
+        "speed": 300,
+        "track": "voie_beton.png",
+        "background": {
+          "name": "Paris - Marseille",
+          "service": "HSX",
+          "composition": ["hsx/B-HSXTGVDuplex.png", {"coupler": "TGVcouple.png"}, "hsx/B-HSXTGVDuplex.png"],
+          "direction": "opposite",
+          "speed": 320,
+          "chance": 20,
+          "delay": "random"
+        }
+      },
+      {
+        "name": "Contrôle de l'infrastructure",
+        "detail": "HLE 25 + Voitures infra",
+        "countries": ["Belgique"],
+        "composition": [
+          "mltci/A-MLTCIHLE25.png",
+          "mltci/C-MLTCICorailVSEIES183.png|mltci/C-MLTCICorailVUCRIS196.png|mltci/C-MLTCICorailVUDu.png",
+          "0-1*mltci/C-MLTCIVE2N.png",
+          "mltci/C-MLTCIDienst7211_R.png>mltci/C-MLTCIDienst7211.png"
+        ],
+        "speed": 120,
+        "reverse_composition": true
+      },
+      {
+        "name": "Contrôle de l'infrastructure",
+        "route": ["East Coast Main Line"],
+        "detail": "Class 91 + Mk3 + Mk4 DVT",
+        "countries": ["Royaume-Uni"],
+        "composition": [
+          "mltci/A-MLTCIClass91.png>mltci/A-MLTCIClass91_R.png",
+          "0-1*mltci/C-MLTCIMk3MEAS1.png",
+          "0-1*mltci/C-MLTCIMk3RG.png",
+          "mltci/C-MLTCIMk4DVT_R.png>mltci/C-MLTCIMk4DVT.png"
+        ],
+        "speed": 223,
+        "track": "voie_beton.png",
+        "reverse_composition": true,
+        "background": {
+          "name": "HLP",
+          "service": "MLCC",
+          "composition": ["mlcc/A-MLCCClass37.png"],
+          "direction": "opposite",
+          "speed": 130,
+          "chance": 40,
+          "delay": "random"
+        }
+      },
+      {
+        "name": "Train de ballast",
+        "detail": "E 636 + Fanps",
+        "countries": ["Italie"],
+        "composition": ["mltci/A-MLTCIE636R.png", "10-18*mltci/D-MLTCIFanps.png"]
+      },
+      {
+        "name": "Contrôle de l'infrastructure",
+        "detail": "Class 08 + Mauzinette",
+        "countries": ["France"],
+        "composition": ["mltci/A-MLTCIClass08.png>mltci/A-MLTCIClass08_R.png", "mltci/C-MLTCIMauzinette.png"],
+        "speed": 30
+      },
+      {
+        "name": "Contrôle de l'infrastructure",
+        "detail": "Class 08 + Mk1 RMB",
+        "countries": ["Royaume-Uni"],
+        "composition": ["mltci/A-MLTCIClass08_R.png>mltci/A-MLTCIClass08.png", "1-2*mltci/C-MLTCIMk1_RMB.png"],
+        "speed": 40
+      },
+      {
+        "name": "Train de machines",
+        "detail": "Class 73 + Locomotives",
+        "countries": ["Royaume-Uni"],
+        "composition": [
+          "mltci/A-MLTCIClass73.png",
+          "mltci/A-MLTCIClass43.png>mltci/A-MLTCIClass43_R.png",
+          "mltci/A-MLTCIClass43_R.png>mltci/A-MLTCIClass43.png",
+          "0-1*mltci/A-MLTCIBB64600.png",
+          "0-3*mltci/A-MLTCIClass08_R.png>mltci/A-MLTCIClass08.png|mltci/A-MLTCIClass08.png>mltci/A-MLTCIClass08_R.png"
+        ],
+        "speed": 60,
+        "decor": "3R.png"
+      },
+      {
+        "name": "Contrôle LGV",
+        "detail": "BB 22200 + Mélusine",
+        "countries": ["France"],
+        "composition": ["mltci/A-MLTCIBB22200.png", "mltci/C-MLTCIMelusine.png", "mltci/A-MLTCIBB22200.png"],
+        "speed": 200,
         "track": "voie_beton.png"
+      },
+      {
+        "name": "Contrôle de l'infrastructure",
+        "detail": "BR 708",
+        "countries": ["Danemark"],
+        "composition": ["mltci/B-MLTCIBR708.png"],
+        "speed": 50,
+        "stop": {"at": "60%", "duration": 5},
+        "background": {
+          "service": "Xpress",
+          "composition": ["xpress/B-XIC3.png"],
+          "direction": "opposite",
+          "speed": 100,
+          "chance": 30,
+          "delay": "random"
+        }
+      },
+      {
+        "name": "Contrôle de l'infrastructure",
+        "detail": "E 636 + Mauzin 211",
+        "countries": ["République tchèque"],
+        "composition": ["mltci/A-MLTCIE636R.png", "mltci/C-MLTCIMauzin211.png"],
+        "speed": 79,
+        "background": {
+          "name": "Ferraille",
+          "service": "MLCC",
+          "composition": [
+            "mlcc/A-MLCCBR189.png",
+            "10-12*mlcc/D-MLCC_PEaos_1.png|mlcc/D-MLCC_PEaos_2.png|mlcc/D-MLCC_PFcs6541_1.png|mlcc/D-MLCCFcs6541.png|mlcc/D-MLCCEaos.png"
+          ],
+          "direction": "opposite",
+          "speed": 100,
+          "chance": 40,
+          "delay": "random"
+        }
+      },
+      {
+        "name": "Contrôle de l'infrastructure",
+        "detail": "BR 120 + Voitures infra",
+        "countries": ["Autriche", "Suisse"],
+        "composition": [
+          "mltci/A-MLTCIBR120.png",
+          "mltci/C-MLTCIVE2N.png",
+          "mltci/C-MLTCICorailVSEIES183.png",
+          "mltci/C-MLTCIDienst321_RV_R.png>mltci/C-MLTCIDienst321_RV.png"
+        ],
+        "speed": 160,
+        "reverse_composition": true
+      },
+      {
+        "name": "Train de ballast",
+        "detail": "BB 79000 + Eamos",
+        "countries": ["Luxembourg", "France"],
+        "composition": ["mltci/A-MLTCIBB79000.png", "12-18*mltci/D-MLTCI_PEamos.png"],
+        "speed": 90
+      },
+      {
+        "name": "Contrôle LGV",
+        "detail": "Class 91 + Mk3 + Mk4 DVT",
+        "countries": ["Espagne"],
+        "composition": [
+          "mltci/A-MLTCIClass91.png>mltci/A-MLTCIClass91_R.png",
+          "mltci/C-MLTCIMk3Argus.png",
+          "mltci/C-MLTCIMk3TR.png",
+          "mltci/C-MLTCIMk3RG.png",
+          "mltci/C-MLTCIMk3P.png",
+          "mltci/C-MLTCIMk3MEAS1.png",
+          "mltci/C-MLTCIMk4DVT_R.png>mltci/C-MLTCIMk4DVT.png"
+        ],
+        "speed": 225,
+        "track": "voie_beton.png",
+        "reverse_composition": true
+      },
+      {
+        "name": "Train de ballast",
+        "detail": "UM BB 75000 + Fanps",
+        "countries": ["Allemagne"],
+        "composition": ["2*mltci/A-MLTCIBB75000.png", "20-36*mltci/D-MLTCIFanps.png"],
+        "speed": 90
+      },
+      {
+        "name": "Train de ballast",
+        "route": ["S-Bahn Berlin"],
+        "detail": "BR 108 + Eamos + S-Bahn Lok",
+        "countries": ["Allemagne"],
+        "composition": ["mltci/A-MLTCIBR108.png", "2-5*mltci/D-MLTCIEamos.png", "mltci/A-MLTCISBahnLok.png"],
+        "speed": 53,
+        "decor": "3R.png",
+        "reverse_composition": true
+      },
+      {
+        "name": "Contrôle de l'infrastructure",
+        "detail": "HST \"New Measurement Train\"",
+        "countries": ["Allemagne"],
+        "composition": ["mltci/A-MLTCIRh2143.png", "4*mltci/C-MLTCICorailVUDu.png"],
+        "speed": 160
+      },
+      {
+        "name": "Contrôle LGV",
+        "detail": "Broom V160",
+        "countries": ["France"],
+        "composition": ["mltci/B-MLTCIBroomV160.png"],
+        "speed": 160,
+        "track": "voie_beton.png",
+        "background": {
+          "composition": ["2*mltci/A-MLTCIBB79000.png", "12*mltci/D-MLTCIFanps.png"],
+          "speed": 80,
+          "start_stationary": {"at": "10%"}
+        }
+      },
+      {
+        "name": "Contrôle LGV",
+        "detail": "BR 120 + Voitures infra",
+        "countries": ["Allemagne", "Autriche"],
+        "composition": [
+          "mltci/A-MLTCIBR120.png",
+          "mltci/C-MLTCIDienst320.png",
+          "mltci/C-MLTCIDienst296.png",
+          "mltci/C-MLTCIDienst321_RV_R.png>mltci/C-MLTCIDienst321_RV.png|mltci/C-MLTCIDienst7211_R.png>mltci/C-MLTCIDienst7211.png"
+        ],
+        "speed": 200,
+        "track": "voie_beton.png",
+        "reverse_composition": true
+      },
+      {
+        "name": "Contrôle de l'infrastructure",
+        "detail": "HLE 13 + Voitures infra",
+        "countries": ["Luxembourg", "Belgique"],
+        "composition": [
+          "boreale/A-BLHLE13.png",
+          "mltci/C-MLTCIMk3TR.png",
+          "mltci/C-MLTCICRIC_R.png>mltci/C-MLTCICRIC.png"
+        ],
+        "speed": 120,
+        "track": "voie_beton.png",
+        "reverse_composition": true
+      },
+      {
+        "name": "Renouvellement de la voie",
+        "detail": "BB 69400 + Plats",
+        "countries": ["France"],
+        "composition": [
+          "SHUFFLE{mltci/A-MLTCIBB69400_exSNCF.png, mltci/A-MLTCIBB69400.png}",
+          "2-6*SHUFFLE{mltci/D-MLTCIU-x153.png}"
+        ],
+        "speed": 90
+      },
+      {
+        "name": "Contrôle LGV",
+        "detail": "Iris 320",
+        "countries": ["Belgique", "Pays-Bas"],
+        "composition": ["mltci/B-MLTCIIRIS320.png"],
+        "speed": 300,
+        "track": "voie_beton.png",
+        "background": {
+          "name": "Amsterdam - Bruxelles",
+          "service": "HSX",
+          "composition": ["hsx/B-HSXICE3Neo.png"],
+          "direction": "opposite",
+          "speed": 320,
+          "chance": 50,
+          "delay": "random"
+        }
+      },
+      {
+        "name": "Contrôle de l'infrastructure",
+        "detail": "BR 725-726",
+        "countries": ["Italie"],
+        "composition": ["mltci/B-MLTCIBR725-726.png"],
+        "speed": 60,
+        "background": {
+          "composition": ["tr/B-TRBTR813.png"],
+          "speed": 80,
+          "chance": 60,
+          "start_stationary": {"at": "10%"}
+        }
+      },
+      {
+        "name": "Contrôle de l'infrastructure",
+        "detail": "VT2",
+        "countries": ["République tchèque"],
+        "composition": ["mltci/B-MLTCIVT2.png"],
+        "speed": 80,
+        "station": {"at": "90%", "length": 3},
+        "background": {
+          "service": "TransRegio",
+          "composition": [
+            "tr/B-TR854.png>tr/B-TR854_R.png",
+            "0-2*tr/C-TRBdtn756.png",
+            "tr/C-TRABfbrdtn795_R.png>tr/C-TRABfbrdtn795.png|tr/C-TRBfbrdtn794_R.png>tr/C-TRBfbrdtn794.png"
+          ],
+          "direction": "opposite",
+          "speed": 80,
+          "chance": 60,
+          "start_stationary": {"at": "90%", "duration": 2}
+        }
+      },
+      {
+        "name": "Chasse-neige Cerdagne",
+        "detail": "Z 200 (Cerdagne)",
+        "countries": ["France"],
+        "composition": ["mltci/MB-MLTCIZ200C.png"],
+        "speed": 20,
+        "decor": "3R.png",
+        "track": "voie_deneige.png",
+        "snow": {
+          "track": "voie_neige.png",
+          "spray": ["gerbe1.png", "gerbe2.png", "gerbe3.png", "gerbe4.png", "gerbe5.png", "gerbe6.png"]
+        }
+      },
+      {
+        "name": "Chasse-neige Savoie",
+        "detail": "Z 600 Chasse-neige",
+        "countries": ["France"],
+        "composition": ["mltci/MB-MLTCIZ600CN.png", "mltci/MB-MLTCIZ600.png"],
+        "direction": "L",
+        "speed": 20,
+        "decor": "3R.png",
+        "track": "voie_deneige.png",
+        "snow": {
+          "track": "voie_neige2.png",
+          "spray": [
+            "gerbe_t1.png",
+            "gerbe_t2.png",
+            "gerbe_t3.png",
+            "gerbe_t4.png",
+            "gerbe_t5.png",
+            "gerbe_t6.png",
+            "gerbe_t7.png"
+          ],
+          "x": 3
+        }
       }
     ],
     "CCFM": [],
