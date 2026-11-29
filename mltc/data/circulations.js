@@ -312,9 +312,18 @@ window.MLTC_CIRCULATIONS = {
       },
       {
         "route": ["Angers", "Nantes", "Saint-Nazaire", "Pornichet", "Le Croisic"],
-        "detail": "IC4",
+        "detail": "IR4",
         "countries": ["France"],
         "composition": ["2*xpress/B-XIR4.png"],
+        "speed": 180,
+        "track": "voie_beton.png",
+        "decor": "cat.png"
+      },
+      {
+        "route": ["Nantes", "Pontchâteau", "Redon", "Vannes", "Auray", "Lorient", "Quimper"],
+        "detail": "IR4",
+        "countries": ["France"],
+        "composition": ["2-3*xpress/B-XIR4.png"],
         "speed": 180,
         "track": "voie_beton.png",
         "decor": "cat.png"
@@ -581,6 +590,113 @@ window.MLTC_CIRCULATIONS = {
         "composition": ["xpress/A-XClass68.png", "xpress/C-XMk5A_R.png>xpress/C-XMk5A.png"],
         "speed": 160,
         "reverse_composition": true
+      },
+      {
+        "route": ["Strasbourg", "Kehl", "Karlsruhe", "Heidelberg", "Mannheim"],
+        "detail": "BR 181.2 / BB 20100 + Voitures Corail",
+        "countries": ["France", "Allemagne"],
+        "composition": [
+          "SHUFFLE{xpress/A-XBR181.2.png, xpress/A-XBB20100_U.png>xpress/A-XBB20100_U_R.png}",
+          "2-3*xpress/C-XCorailVTUA10.png",
+          "0-1*xpress/C-XCorailVTUB5r.png>xpress/C-XCorailVTUB5r_R.png",
+          "0-1*xpress/C-XCorailVTUB7PMR.png",
+          "4-5*xpress/C-XCorailVTUB11.png"
+        ],
+        "speed": 160,
+        "starting_speed": 120
+      },
+      {
+        "route": ["Lille", "Tournai", "Enghien", "Bruxelles"],
+        "detail": "HLE 13 +",
+        "countries": ["France", "Belgique"],
+        "composition": [
+          "boreale/A-BLHLE13.png",
+          "1-2*xpress/C-XAvmz109.png|xpress/C-XAvmz111.png|xpress/C-XCorailVUA9.png|xpress/C-XCorailVUA10.png",
+          "SHUFFLE{xpress/C-XCorailVUA3B4r.png, xpress/C-XCorailVUA4B6.png}",
+          "4-5*SHUFFLE{xpress/C-XVUIVB.png, xpress/C-XCorailVTUB11.png, xpress/C-XBpmz292.png, xpress/C-XBpmz295.png, xpress/C-XCorailVUB11.png}"
+        ],
+        "speed": 160,
+        "track": "voie_beton.png",
+        "background": {
+          "service": "TransRegio",
+          "composition": ["tr/B-TRETR521.png"],
+          "direction": "opposite",
+          "speed": 140,
+          "chance": 60,
+          "delay": "random"
+        }
+      },
+      {
+        "route": ["Orléans", "Vierzon"],
+        "detail": "Z 2000",
+        "countries": ["France"],
+        "composition": ["1-2*xpress/B-XZ2000.png"],
+        "speed": 200,
+        "track": "voie_beton.png"
+      },
+      {
+        "route": ["Nantes", "Angers", "Sablé-sur-Sarthe", "Le Mans"],
+        "detail": "Z 24700",
+        "countries": ["France"],
+        "composition": ["1-3*xpress/B-XTER2NNG.png"],
+        "speed": 200,
+        "track": "voie_beton.png",
+        "background": {
+          "service": "HSX",
+          "composition": ["hsx/B-HSXTGVM.png"],
+          "direction": "opposite",
+          "speed": 220,
+          "chance": 60,
+          "delay": "random"
+        }
+      },
+      {
+        "route": ["Paris", "Troyes", "Chaumont", "Vesoul", "Belfort", "Mulhouse"],
+        "detail": "ICE TD",
+        "countries": ["France"],
+        "composition": [
+          "xpress/B-XICETD.png",
+          {"coupler": "ICETcouple.png", "bottom": 5, "overlap": 7},
+          "xpress/B-XICETD.png"
+        ],
+        "speed": 170,
+        "background": {
+          "service": "TransRegio",
+          "composition": ["1-2*tr/B-TRBR612.png"],
+          "direction": "opposite",
+          "speed": 160,
+          "chance": 60
+        }
+      },
+      {
+        "route": ["Bologna", "Verona", "Vicenza", "Padona", "Venezia"],
+        "detail": "E414 + Tronçon PSE",
+        "countries": ["Italie"],
+        "composition": [
+          "xpress/A-XE414.png>xpress/A-XE414_R.png",
+          "xpress/C-XTronçonTGVPSE.png",
+          "xpress/A-XE414_R.png>xpress/A-XE414.png"
+        ],
+        "speed": 200,
+        "background": {
+          "name": "High Speed Cargo",
+          "service": "MLCC",
+          "composition": ["mlcc/B-MLCCTGVPSEF.png"],
+          "direction": "opposite",
+          "speed": 180,
+          "chance": 30,
+          "delay": "random"
+        }
+      },
+      {
+        "route": ["Arnhem", "Veenendaal", "Utrecht", "Amsterdam"],
+        "detail": "BB 9400 + Tronçon PSE court",
+        "countries": ["Pays-Bas"],
+        "composition": [
+          "xpress/A-XBB9400.png>xpress/A-XBB9400_R.png",
+          "1-2*xpress/C-XTronçonTGVPSE_Court.png"
+        ],
+        "speed": 160
       }
     ],
     "Nocrail": [

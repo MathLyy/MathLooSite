@@ -14,7 +14,7 @@
     const COUNTRIES = new Map([
         [250, { name: 'France',      coverage: 0.85, group: 'fondateur',
                 desc: "Cœur historique du réseau, hérité de la CCFM. La MLTC y assure la quasi-totalité des services ; la SNCF garde quelques lignes secondaires et une part du fret que la MLCC ne couvre pas.",
-                services: ['HSX','Xpress','TransRegio','Vivarail','Nocrail','Intracity'] }],
+                services: ['HSX','Xpress','TransRegio','Vivarail','Nocrail','Frail','Intracity'] }],
         [276, { name: 'Allemagne',   coverage: 0.75, group: 'fondateur',
                 desc: "Implantation dense à l'Ouest, ancien périmètre de la WME. L'Est, intégré à partir de 2001, reste moins couvert à l'échelle locale.",
                 services: ['HSX','Xpress','TransRegio','Vivarail','Nocrail','Urbahn','Intracity'] }],
@@ -31,8 +31,8 @@
                 desc: "Héritage de la MSER dans le sud de l'Angleterre, étendu en 2007 jusqu'aux grandes villes écossaises. Les compagnies privées issues de la privatisation de British Rail subsistent, avec un rôle bien moindre.",
                 services: ['HSX','Xpress','TransRegio','Vivarail','Nocrail','Intracity'] }],
         [380, { name: 'Italie',      coverage: 0.55, group: 'fondateur',
-                desc: "Seul pays fondateur où la compagnie nationale reste dominante. La MLTC est implantée dans le nord (Lombardie, Piémont, Vénétie), sur les liaisons rapides et régionales ; Trenitalia garde le centre et le sud.",
-                services: ['HSX','Xpress','TransRegio','Nocrail','Intracity'] }],
+                desc: "Seul pays fondateur où la compagnie nationale reste dominante. La MLTC est surtout présente dans le nord (Lombardie, Piémont, Vénétie), sur les liaisons rapides et régionales, avec quelques trains au départ et à destination de Rome ; Vivarail descend jusqu'à Naples. Trenitalia garde l'essentiel du centre et du sud.",
+                services: ['HSX','Xpress','TransRegio','Vivarail','Nocrail','Intracity'] }],
         [40,  { name: 'Autriche',    coverage: 0.65, group: 'expansion',
                 desc: "Présence sur les corridors internationaux comme sur de nombreuses lignes intérieures, depuis 2005.",
                 services: ['HSX','Xpress','TransRegio','Vivarail','Nocrail','Urbahn','Intracity'] }],
@@ -41,13 +41,13 @@
                 services: ['HSX','Xpress','TransRegio','Vivarail','Nocrail','Urbahn','Intracity'] }],
         [208, { name: 'Danemark',    coverage: 0.45, group: 'expansion',
                 desc: "Présence surtout dans le sud du pays et sur les grands axes jusqu'à Copenhague, prolongés vers la Suède par le pont de l'Øresund. Le reste du réseau reste à la DSB.",
-                services: ['HSX','Xpress','Vivarail','Nocrail'] }],
+                services: ['HSX','Xpress','TransRegio','Vivarail','Nocrail'] }],
         [203, { name: 'Tchéquie',    coverage: 0.40, group: 'expansion',
                 desc: "Implantation concentrée à l'ouest du pays, principalement en Bohême. L'est reste aux České dráhy.",
                 services: ['HSX','Xpress','TransRegio','Vivarail','Nocrail','Intracity'] }],
         [724, { name: 'Espagne',     coverage: 0.40, group: 'expansion',
-                desc: "Présence concentrée dans le nord, de la frontière française à Barcelone et Madrid, avec un axe jusqu'à Séville. Le reste du réseau reste à la Renfe.",
-                services: ['HSX','Xpress','Vivarail','Nocrail'] }],
+                desc: "Présence concentrée dans le nord, de la frontière française à Barcelone et Madrid, avec quelques liaisons au-delà, vers Séville et Valence notamment. Le reste du réseau reste à la Renfe.",
+                services: ['HSX','Xpress','TransRegio','Vivarail','Nocrail'] }],
     ]);
 
     /* ---- Échelle de couverture ------------------------------------------

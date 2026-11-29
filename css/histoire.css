@@ -1663,57 +1663,171 @@
     .chr-co-cta { margin-top: var(--spacing-md); max-width: none; }
 }
 
-/* Fiche d'immatriculation (partie I) : fond neutre, liseré épais à gauche
-   dans la couleur de la compagnie, données courtes en tête, puis le train
-   en pleine largeur. Le logo intégré à gauche de l'image (--strip-crop
-   premiers pixels) est masqué. --co-ink : couleur de la compagnie, foncée
-   en thème clair et remplacée par l'accent en thème sombre, pour rester
-   lisible sur la surface. */
+/* Fiche d'immatriculation (partie I) : numéro d'ordre dans un bloc à la
+   couleur de la compagnie, identité et données en tête, puis le train et le
+   lien vers les livrées. La fiche se cale sur l'image : --band-w est la
+   largeur visible du sprite, sans le logo intégré à gauche (500 premiers
+   pixels). Quand l'écran est plus étroit, la fiche et l'image rétrécissent
+   ensemble, sans défilement. --co-ink : couleur de la compagnie, foncée en
+   thème clair et remplacée par l'accent en thème sombre, pour rester
+   lisible sur le fond. */
 .chr-co-list:has(.chr-co--fiche) {
     --band-w: 1654px;
+    --inset-l: 14px;
+    --inset-r: 10px;
+    counter-reset: chr-fiche;
     border-top: 0;
     display: grid;
-    gap: var(--spacing-xl);
-    width: min(max(100%, calc(var(--band-w) + 2 * var(--spacing-xl) + 10px)), calc(100vw - 48px));
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-lg);
+    /* bande, marges intérieures et bordures */
+    width: min(calc(var(--band-w) + var(--inset-l) + var(--inset-r) + 2px), calc(100vw - 48px));
     position: relative;
     left: 50%;
     transform: translateX(-50%);
 }
 .chr-co--fiche {
     --co-ink: color-mix(in srgb, var(--co-color) 80%, #000);
-    --strip-crop: 500px;
-    padding: var(--spacing-xl);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-left: 10px solid var(--co-color);
+    --co-paper: color-mix(in srgb, var(--co-color) 3%, #fbf4ec);
+    --co-line: color-mix(in srgb, var(--co-color) 38%, transparent);
+    --co-serif: 'Source Serif 4', Georgia, serif;
+    --num-w: clamp(96px, 10vw, 150px);
+    counter-increment: chr-fiche;
+    grid-template-columns: var(--num-w) minmax(0, 0.55fr) minmax(0, 1fr);
+    grid-template-areas:
+        "num plate body"
+        "train train train"
+        "cta cta cta";
+    gap: 0;
+    padding: 0;
+    background: var(--co-paper);
+    border: 1px solid var(--co-color);
+    /* liseré de couleur qui prolonge le bloc du numéro jusqu'en bas */
+    box-shadow: inset var(--inset-l) 0 0 var(--co-color);
 }
-[data-theme="dark"] .chr-co--fiche { --co-ink: var(--co-accent); }
-.chr-co--fiche .chr-co-acro { color: var(--co-ink); font-size: 3rem; letter-spacing: -0.01em; }
-.chr-co--fiche .chr-co-facts dt { color: var(--co-ink); }
-.chr-co--fiche .chr-co-body > p { max-width: 68ch; }
+[data-theme="dark"] .chr-co--fiche {
+    --co-ink: var(--co-accent);
+    --co-paper: var(--surface);
+}
+/* Bloc du numéro, avec une voie vue de dessus en filigrane. */
+.chr-co--fiche::before {
+    content: counter(chr-fiche, decimal-leading-zero);
+    grid-area: num;
+    min-height: 190px;
+    padding: var(--spacing-lg) 8px 0;
+    text-align: center;
+    font-family: var(--co-serif);
+    font-size: clamp(2.8rem, 5vw, 4.6rem);
+    font-weight: 700;
+    line-height: 1;
+    color: #fbf4ec;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 60'%3E%3Cg fill='%23fff' fill-opacity='.14'%3E%3Cpath d='M10 0h3v60h-3zM27 0h3v60h-3zM3 6h34v3H3zM3 18h34v3H3zM3 30h34v3H3zM3 42h34v3H3zM3 54h34v3H3z'/%3E%3C/g%3E%3C/svg%3E") center bottom 14px / 40px 60px no-repeat,
+        linear-gradient(180deg, color-mix(in srgb, var(--co-color) 82%, #000), var(--co-color));
+}
+.chr-co--fiche .chr-co-plate {
+    grid-area: plate;
+    padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-lg) var(--spacing-xl);
+}
+.chr-co--fiche .chr-co-acro {
+    font-family: var(--co-serif);
+    font-size: clamp(2.6rem, 4.6vw, 4.2rem);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--co-ink);
+}
+.chr-co--fiche .chr-co-full {
+    margin-top: 8px;
+    max-width: 22ch;
+    font-family: var(--co-serif);
+    font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text-primary);
+}
+.chr-co--fiche .chr-co-body {
+    grid-area: body;
+    margin: var(--spacing-lg) 0;
+    padding: 0 var(--spacing-xl);
+    border-left: 1px solid var(--co-line);
+}
+.chr-co--fiche .chr-co-facts { gap: var(--spacing-sm) 0; margin-bottom: var(--spacing-lg); }
+.chr-co--fiche .chr-co-facts > div { padding: 2px var(--spacing-xl); border-left: 1px solid var(--co-line); }
+.chr-co--fiche .chr-co-facts > div:first-child { padding-left: 0; border-left: 0; }
+.chr-co--fiche .chr-co-facts dt { letter-spacing: 0.14em; color: var(--co-ink); }
+.chr-co--fiche .chr-co-facts dd {
+    margin-top: 6px;
+    font-family: var(--co-serif);
+    font-size: clamp(1.15rem, 1.7vw, 1.45rem);
+    line-height: 1.2;
+}
+.chr-co--fiche .chr-co-body > p { max-width: 80ch; margin: 0; color: var(--text-primary); }
+/* Le sprite remplit exactement son cadre ; le logo, à gauche, est rogné. */
+.chr-co-train {
+    grid-area: train;
+    margin: 0 var(--inset-r) 0 var(--inset-l);
+}
+.chr-co-train img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    aspect-ratio: 1654 / 140;
+    object-fit: cover;
+    object-position: right center;
+}
 .chr-co--fiche .chr-co-cta {
+    grid-area: cta;
+    justify-self: start;
+    align-self: auto;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     max-width: none;
-    padding: 0 0 2px;
+    margin: 0 0 0 var(--inset-l);
+    padding: 14px var(--spacing-lg);
     font-weight: 700;
     font-size: 1rem;
     color: var(--co-ink);
     background: none;
     text-decoration: none;
     border: 0;
-    border-bottom: 2px solid transparent;
-    transition: border-color var(--transition-base);
 }
 .chr-co--fiche .chr-co-cta svg { width: 18px; height: 18px; flex-shrink: 0; transition: transform var(--transition-base); }
 .chr-co--fiche .chr-co-cta:hover,
-.chr-co--fiche .chr-co-cta:focus-visible { background: none; color: var(--co-ink); border-bottom-color: currentColor; }
+.chr-co--fiche .chr-co-cta:focus-visible { background: none; color: var(--co-ink); text-decoration: underline; text-underline-offset: 4px; }
 .chr-co--fiche .chr-co-cta:hover svg,
 .chr-co--fiche .chr-co-cta:focus-visible svg { transform: translateX(4px); }
-.chr-co--fiche > .chr-strip img { margin: 0 0 0 calc(-1 * var(--strip-crop)); }
-@media (max-width: 720px) {
-    .chr-co--fiche { padding: var(--spacing-lg); }
+@media (max-width: 900px) {
+    .chr-co--fiche {
+        grid-template-columns: var(--num-w) minmax(0, 1fr);
+        grid-template-areas:
+            "num plate"
+            "body body"
+            "train train"
+            "cta cta";
+    }
+    .chr-co--fiche::before {
+        min-height: 0;
+        padding-bottom: var(--spacing-lg);
+        background: linear-gradient(180deg, color-mix(in srgb, var(--co-color) 82%, #000), var(--co-color));
+    }
+    .chr-co--fiche .chr-co-plate { align-self: center; }
+    .chr-co--fiche .chr-co-body {
+        margin: 0;
+        padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-lg) calc(var(--inset-l) + var(--spacing-md));
+        border-left: 0;
+        border-top: 1px solid var(--co-line);
+    }
+    .chr-co--fiche .chr-co-facts > div { padding: 2px var(--spacing-md); }
+}
+/* Sur téléphone, le cadre montre la tête du train plutôt qu'une rame
+   entière devenue illisible. 34.39% = 500 / (2154 - 700). */
+@media (max-width: 640px) {
+    .chr-co-list:has(.chr-co--fiche) { width: calc(100vw - 32px); }
+    .chr-co--fiche .chr-co-facts { flex-direction: column; }
+    .chr-co--fiche .chr-co-facts > div { padding: 0; border-left: 0; }
+    .chr-co-train img { aspect-ratio: 700 / 140; object-position: 34.39% center; }
 }
 
 /* ---- Parcours parallèles (I : par compagnie ; II : par pays) ---- */
