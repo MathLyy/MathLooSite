@@ -289,17 +289,29 @@
                 </div>`;
     }
 
-    /* Rame d'une circulation, tirée au hasard à chaque affichage. Si son
+    /* Rame d'une circulation, tirée au hasard sauf avec opts.fixed. Si son
        arrêt change la rame (changement de locomotive, dételage, attelage),
        c'est la rame d'après l'arrêt qui circule dans les pays de la version. */
-    function consistHTML(e) {
-        const cfg = e.train;
-        let list = Compo.resolve(cfg.composition, MAP_OPTS);
+    function consistOf(cfg, opts) {
+        const list = Compo.resolve(cfg.composition, opts);
         const st = cfg.stop;
-        if (st && (st.loco_change || (st.attach && st.attach.length) || st.detach_count)) {
-            list = Compo.afterStop(list, st, MAP_OPTS);
-        }
-        return list.length ? buildConsistBlock(buildVehicleRow(list)) : '';
+        return st && (st.loco_change || (st.attach && st.attach.length) || st.detach_count)
+            ? Compo.afterStop(list, st, opts) : list;
+    }
+
+    /* Mots de la recherche pour le matériel : noms et familles de tout ce que
+       le train peut aligner, quel que soit le tirage. */
+    function materialWords(cfg) {
+        const words = new Set([Compo.materiel(consistOf(cfg, { fixed: true }))]);
+        Compo.sources({ composition: cfg.composition, stop: cfg.stop }).forEach(src => {
+            const ref = src.slice(Compo.LIVREES.length);
+            const m = Compo.material(ref);
+            if (!m) return;
+            words.add(m.text);
+            const entry = window.MLTC_MATERIEL[ref];
+            if (entry) words.add(entry[0]);
+        });
+        return Array.from(words).join(' ');
     }
 
     function itemHTML(e) {
@@ -323,7 +335,9 @@
         } else {
             routeHTML = `<h4>${esc(t.name || e.service)}</h4>`;
         }
-        const detailHTML = t.detail ? `<span class="circ-item-detail">${esc(t.detail)}</span>` : '';
+        const list = consistOf(t, MAP_OPTS);
+        const detail = Compo.materiel(list);
+        const detailHTML = detail ? `<span class="circ-item-detail">${esc(detail)}</span>` : '';
 
         return `
             <li class="circ-item">
@@ -332,7 +346,7 @@
                     ${routeHTML}
                     ${detailHTML}
                 </div>
-                ${consistHTML(e)}
+                ${list.length ? buildConsistBlock(buildVehicleRow(list)) : ''}
             </li>`;
     }
 
@@ -447,7 +461,7 @@
         /* Recherche et filtre portent sur toutes les circulations du pays. */
         const results = getCountryEntries(activeCountry).filter(e => {
             const t = e.train;
-            const blob = [activeCountry, e.service, t.name, (t.route || []).join(' '), t.detail]
+            const blob = [activeCountry, e.service, t.name, (t.route || []).join(' '), materialWords(t)]
                 .filter(Boolean).join(' ').toLowerCase();
             return (!q || blob.includes(q)) && (!service || e.service.toLowerCase() === service);
         });

@@ -16,7 +16,7 @@
     const WIDTH = 110;
 
     /* Ordre des clés d'un train, appliqué quand une clé est ajoutée. */
-    const ORDER = ['name', 'route', 'detail', 'countries', 'epoques', 'composition', 'direction', 'speed', 'track', 'decor', 'snow',
+    const ORDER = ['name', 'route', 'countries', 'epoques', 'composition', 'direction', 'speed', 'track', 'decor', 'snow',
         'reverse_composition', 'reverse_departure', 'start_stationary', 'starting_speed', 'y_offset',
         'stop', 'station', 'foreground', 'background', 'variants'];
     const STOP_ORDER = ['at', 'duration', 'loco_change', 'detach_count', 'detach_position',
@@ -200,7 +200,9 @@
         const r = Array.isArray(t.route) ? t.route : [];
         if (r.length > 1) return r[0] + ' → ' + r[r.length - 1];
         if (r.length === 1) return r[0];
-        if (t.detail) return t.detail;
+        const Compo = window.MltcCompo;
+        const material = Compo.materiel(Compo.resolve(t.composition, { fixed: true }));
+        if (material) return material;
         const first = (t.composition || []).find(x => typeof x === 'string');
         if (first) {
             const it = parseItem(first);

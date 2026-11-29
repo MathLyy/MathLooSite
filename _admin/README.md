@@ -101,6 +101,15 @@ avant écriture, même refus si le fichier a changé sur le disque.
 
 - **Liste** : les trains par service, avec recherche (nom, gare, image).
   Point jaune : modifié ; pastille rouge : image introuvable ou composition vide.
+- **Matériel** : champ en lecture seule, déduit de la rame tirée (celle d'après
+  l'arrêt s'il la change) avec les noms des pages Livrées. Engins identiques
+  en « UM », Talgo et tronçons cités par leur nom, voitures et wagons résumés
+  par famille (« Voitures diverses » ou « Diffus » s'il y en a plusieurs). Les
+  familles sont dans `COACH_FAMILIES` et `WAGON_FAMILIES` de
+  `js/compositions.js` ; une sous-rubrique de wagons (Bâchés, Citernes)
+  l'emporte. Les noms viennent de `mltc/data/materiel.js`, réécrit à la
+  connexion de cet outil et après chaque enregistrement d'une page Livrées :
+  le committer avec le reste.
 - **Composition** : une ligne par élément, la première est la tête du train.
   « + Véhicules » ouvre le catalogue de `livrees_img` : chaque clic ajoute au
   panier, dans l'ordre, et deux clics sur le même véhicule donnent « 2* ».
@@ -164,5 +173,6 @@ sont recollés tels quels.
 | `js/preview.js` | aperçu iframe à CSS et images inlinés |
 | `js/kit.js` | briques d'interface |
 | `js/ui.js`, `js/ui-extra.js` | interface |
+| `js/catalog.js` | génère `mltc/data/materiel.js` depuis les pages Livrées |
 | `js/circ-data.js` | lecture, mise en forme et syntaxe de `circulations.js` |
 | `js/ui-compos.js` | interface de l'éditeur de compositions |

@@ -147,6 +147,11 @@
         K.toast('Indexation des images…');
         try { await Fs.indexImages(); } catch (e) { K.toast('Index des images : ' + e.message, 'bad'); }
         await loadAssetLists();
+        try {
+            if ((await window.LvCatalog.refresh()).written) {
+                K.toast('Catalogue du matériel mis à jour : ' + window.LvCatalog.PATH, 'good');
+            }
+        } catch (e) { K.toast('Catalogue du matériel : ' + e.message, 'bad'); }
         $('btn-assets').disabled = false;
         await load();
     }
@@ -225,7 +230,12 @@
         if (!Array.isArray(t.composition) || !t.composition.length) {
             errors.push('Composition vide : ce train ne circule nulle part.');
         }
-        C.imageRefs(t).forEach(ref => { if (!hasRef(ref)) errors.push('Image introuvable : ' + ref); });
+        C.imageRefs(t).forEach(ref => {
+            if (!hasRef(ref)) errors.push('Image introuvable : ' + ref);
+            else if (window.MLTC_MATERIEL && !Compo.material(ref)) {
+                warns.push('Absente des pages Livrées, ignorée dans le champ Matériel : ' + ref);
+            }
+        });
         (function walk(v) {
             if (Array.isArray(v)) { v.forEach(walk); return; }
             if (!v || typeof v !== 'object') return;
@@ -296,7 +306,7 @@
 
     function matches(service, t) {
         if (!S.query) return true;
-        return (service + ' ' + JSON.stringify(t)).toLowerCase().indexOf(S.query) >= 0;
+        return (service + ' ' + C.title(t) + ' ' + JSON.stringify(t)).toLowerCase().indexOf(S.query) >= 0;
     }
 
     function drawRailList() {
@@ -1077,12 +1087,16 @@
         const opts = { direction: S.dir };
         const scene = await sceneOf(cfg);
         const list = Compo.resolve(cfg.composition || [], opts);
+        const after = stopChanges(cfg.stop) ? Compo.afterStop(list, cfg.stop, opts) : null;
         const a = await renderStrip(list, S.dir, scene);
-        const b = stopChanges(cfg.stop) ? await renderStrip(Compo.afterStop(list, cfg.stop, opts), S.dir, scene) : null;
+        const b = after ? await renderStrip(after, S.dir, scene) : null;
         const bg = cfg.background && Array.isArray(cfg.background.composition) && cfg.background.composition.length
             ? await renderStrip(Compo.resolve(cfg.background.composition, { direction: bgDir(cfg.background.direction) }), S.dir,
                 Object.assign({}, scene, { snow: null })) : null;
         if (token !== S.pvToken) return;
+
+        /* Comme sur la carte : la rame d'après l'arrêt s'il la change. */
+        if (S.matEl) S.matEl.value = Compo.materiel(after || list);
 
         const put = (box, r) => {
             K.clear(box);
@@ -1179,6 +1193,7 @@
         S.jsonEl = null;
         S.vkeysEl = null;
         S.issuesEl = null;
+        S.matEl = null;
         if (!S.file) return;
         if (S.panel === 'services') ed.appendChild(servicesPanel());
         else if (S.panel === 'assets') ed.appendChild(assetsPanel());
@@ -1296,10 +1311,11 @@
                 meta.textContent = arr.length ? arr.join(', ') : 'page Trafic seulement';
             }));
         });
+        S.matEl = el('input', { type: 'text', readOnly: true, placeholder: 'Déduit de la composition' });
         const body = el('div', {}, [
             el('div.cp-grid2', {}, [
                 fld('name', 'Nom', textInput(v.name, 'Facultatif, ex. « Nordstern »', s => setc('name', s || undefined))),
-                fld('detail', 'Matériel', textInput(v.detail, 'ex. « Class 91 + Mk4 »', s => setc('detail', s || undefined)))
+                K.field('Matériel', S.matEl, 'Automatique, d’après les pages Livrées. Suit le tirage de l’aperçu.')
             ]),
             fld('route', 'Gares', textInput(Array.isArray(v.route) ? v.route.join(', ') : '', 'ex. Paris, Reims, Metz', s => {
                 const arr = s.split(',').map(x => x.trim()).filter(Boolean);

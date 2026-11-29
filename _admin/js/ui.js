@@ -1347,6 +1347,12 @@
         Ig.collect().catch(() => { });
         renderEditor();
         K.toast('Enregistré : ' + page.path + '. Vérifiez git diff.', 'good');
+        /* Noms du matériel affichés par la carte Circulations. */
+        try {
+            if ((await window.LvCatalog.refresh()).written) {
+                K.toast('Catalogue du matériel mis à jour : ' + window.LvCatalog.PATH, 'good');
+            }
+        } catch (e) { K.toast('Catalogue du matériel : ' + e.message, 'bad'); }
     }
 
     async function revertCurrent() {

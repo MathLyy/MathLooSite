@@ -25,24 +25,33 @@
     /* Opacité des plans du fond (page Trafic et aperçus de l'admin). */
     const ALPHA = { station: 0.4, catenary: 0.6 };
     const DATA_FILE = 'mltc/data/circulations.js';
+    const NAMES_FILE = 'mltc/data/materiel.js';    // généré depuis les pages Livrées
 
     /* Données : chargées par une balise <script>, et non par fetch, pour
        fonctionner aussi en file:// (page ouverte par double-clic).
        base : préfixe de la page vers la racine du site. */
+    function script(base, file, name) {
+        if (window[name]) return Promise.resolve(window[name]);
+        return new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = (base || '') + file;
+            s.onload = () => {
+                if (window[name]) resolve(window[name]);
+                else reject(new Error(file + ' illisible (erreur de syntaxe ?)'));
+            };
+            s.onerror = () => reject(new Error(file + ' introuvable'));
+            document.head.appendChild(s);
+        });
+    }
+
+    /* Circulations, avec le catalogue du matériel. Sans catalogue, les trains
+       circulent quand même, sans libellé de matériel. */
     let pending = null;
     function load(base) {
-        if (window.MLTC_CIRCULATIONS) return Promise.resolve(window.MLTC_CIRCULATIONS);
         if (!pending) {
-            pending = new Promise((resolve, reject) => {
-                const s = document.createElement('script');
-                s.src = (base || '') + DATA_FILE;
-                s.onload = () => {
-                    if (window.MLTC_CIRCULATIONS) resolve(window.MLTC_CIRCULATIONS);
-                    else reject(new Error(DATA_FILE + ' illisible (erreur de syntaxe ?)'));
-                };
-                s.onerror = () => reject(new Error(DATA_FILE + ' introuvable'));
-                document.head.appendChild(s);
-            });
+            const names = script(base, NAMES_FILE, 'MLTC_MATERIEL')
+                .catch(e => console.warn('[Compositions] ' + e.message));
+            pending = Promise.all([script(base, DATA_FILE, 'MLTC_CIRCULATIONS'), names]).then(r => r[0]);
         }
         return pending;
     }
@@ -103,9 +112,12 @@
 
     /* "A|B" : l'un ou l'autre au hasard. "G>D" : G quand le train roule
        vers la gauche, D vers la droite (inversé si la rame l'est). */
-    function pickRef(raw, direction, reversed) {
+    function pickRef(raw, direction, reversed, fixed) {
         let ref = raw;
-        if (ref.indexOf('|') >= 0) ref = choice(ref.split('|').map(s => s.trim()));
+        if (ref.indexOf('|') >= 0) {
+            const options = ref.split('|').map(s => s.trim());
+            ref = fixed ? options[0] : choice(options);
+        }
         if (ref.indexOf('>') >= 0) {
             const parts = ref.split('>');
             if (parts.length === 2) {
@@ -119,10 +131,13 @@
 
     /* Résout une composition (N*, N-M*, SHUFFLE{}, attelages) en éléments
        { src } ou { src, coupler: true, overlap, bottom }. opts.direction
-       vaut "L" (défaut) ou "R" ; opts.reversed inverse les "G>D". */
+       vaut "L" (défaut) ou "R" ; opts.reversed inverse les "G>D" ;
+       opts.fixed remplace les tirages par un résultat stable (nombre
+       maximal, premier choix, lot dans l'ordre écrit). */
     function resolve(items, opts) {
         const direction = (opts && opts.direction) || 'L';
         const reversed = !!(opts && opts.reversed);
+        const fixed = !!(opts && opts.fixed);
         const out = [];
         /* Un attelage n'est posé que s'il relie deux rames : il attend le
            prochain véhicule. Si la rame suivante est tirée à 0 (« 0-1* »),
@@ -156,7 +171,7 @@
                 content = content.slice(star + 1).trim();
                 if (countPart.indexOf('-') >= 0) {
                     const bounds = countPart.split('-').map(n => parseInt(n, 10));
-                    count = isNaN(bounds[0]) || isNaN(bounds[1]) ? 1 : randInt(bounds[0], bounds[1]);
+                    count = isNaN(bounds[0]) || isNaN(bounds[1]) ? 1 : (fixed ? bounds[1] : randInt(bounds[0], bounds[1]));
                 } else {
                     const c = parseInt(countPart, 10);
                     count = isNaN(c) ? 1 : c;
@@ -174,10 +189,10 @@
             let pool = [];
             for (let i = 0; i < count; i++) {
                 if (!pool.length) {
-                    pool = isShuffle ? shuffle(batch) : batch.slice();
+                    pool = isShuffle && !fixed ? shuffle(batch) : batch.slice();
                     if (!pool.length) break;
                 }
-                const ref = pickRef(pool.shift(), direction, reversed);
+                const ref = pickRef(pool.shift(), direction, reversed, fixed);
                 if (ref) push({ src: LIVREES + ref });
             }
         });
@@ -295,6 +310,103 @@
         return Array.from(set);
     }
 
+    /* ---- Matériel : libellé déduit d'une rame résolue ------------------ */
+
+    /* Familles de voitures, d'après le nom donné sur la page Livrées :
+       [motif, libellé]. La première qui convient l'emporte. */
+    const COACH_FAMILIES = [
+        [/^((TR)?ZR|XR|XW|VB |A?B(fbr)?dtn )/, 'Remorques'],
+        [/^RIO/, 'Voitures RIO'],
+        [/^VU ?IV/, 'Voitures VU IV'],
+        [/^VU ?II/, 'Voitures VU II'],
+        [/NG ?88/, 'Voitures Corail NG88'],
+        [/^(Corail|VTU|VU |DEV )/, 'Voitures Corail'],
+        [/^VE ?2N/, 'Voitures VE2N'],
+        [/^VR2N/, 'Voitures VR2N'],
+        [/^Mk ?5A/, 'Voitures Mk5A'],
+        [/^Mk ?1/, 'Voitures Mk1'],
+        [/^Mk ?2/, 'Voitures Mk2'],
+        [/^Mk ?3/, 'Voitures Mk3'],
+        [/^Mk ?4/, 'Voitures Mk4'],
+        [/^IC2000/, 'Voitures IC2000'],
+        [/^Viaggio/, 'Voitures Viaggio'],
+        [/^EC /, 'Voitures EC'],
+        [/^USI/, 'Voitures USI'],
+        [/^UIC/, 'Voitures UIC'],
+        [/^(NW |n-Wagen)/i, 'Voitures N-Wagen'],
+        [/^(DB(Z|z|x|vq|bzfa|pza|pbzfa)|DApza|DABp)/, 'Voitures DoSto'],
+        [/^(Apmz|Avmz|Bpmz|Bvmz|Bpmbdz|Bimz|Bm |Aimz|ABvmsz|ARkimbz|WRkmz|WRmz|WLABmz)/, 'Voitures allemandes']
+    ];
+
+    /* Familles de wagons sans sous-rubrique sur leur page Livrées. Les autres
+       prennent le nom de la sous-rubrique (Bâchés, Citernes...). */
+    const WAGON_FAMILIES = [
+        [/^(Eaos|Eamos|JNA)/, 'Tombereaux'],
+        [/^(Falrrs|Fcs|Fanps|HYA)/, 'Trémies'],
+        [/^(Uces|Ucs)/, 'Wagons silos'],
+        [/^Shimm/, 'Bâchés'],
+        [/^KIA/, 'Wagons télescopiques'],
+        [/^(DDm|Uass)/, 'Porte-autos']
+    ];
+
+    function family(table, name) {
+        const hit = table.find(f => f[0].test(name));
+        return hit ? hit[1] : null;
+    }
+
+    /* Rôle d'une image dans le libellé : 'engine' (locomotive, automotrice),
+       'named' (Talgo, tronçon : cité par son nom), 'coach' ou 'wagon', avec
+       son texte. null : image absente des pages Livrées. */
+    function material(ref) {
+        const all = window.MLTC_MATERIEL || {};
+        const entry = all[ref] || all[ref.replace(/_R(?=\.png$)/i, '')];
+        if (!entry) return null;
+        const name = entry[0], section = entry[1], sub = entry[2], page = entry[3];
+        /* Lettre du nom de fichier : A locomotive, B automotrice, C voiture,
+           D wagon (précédée d'un M en voie métrique). */
+        const letter = /(?:^|-)M?([ABCD])(?=-)|-([CD])(?=Mk)/.exec(ref.split('/').pop());
+        let kind = letter ? letter[1] || letter[2]
+            : /wagon/i.test(section) ? 'D' : /voiture/i.test(section) ? 'C' : 'A';
+        if (/wagon/i.test(section)) kind = 'D';
+
+        if (/^(Talgo|Tronçon)/.test(name)) return { role: 'named', text: name };
+        if (/fourgon/i.test(section) && (kind === 'C' || kind === 'D')) return { role: 'coach', text: 'Fourgons' };
+        if (kind === 'D') {
+            const own = section === 'Wagons' && page !== 'reel' ? sub : '';
+            return { role: 'wagon', text: own || family(WAGON_FAMILIES, name) || name };
+        }
+        if (kind === 'C') {
+            if (page === 'mltci') return { role: 'coach', text: 'Voitures infra' };
+            return { role: 'coach', text: family(COACH_FAMILIES, name) || 'Voitures ' + name };
+        }
+        /* Engin : sans les précisions de livrée, « (vue site) » ou « "Héritage" ». */
+        return { role: 'engine', text: name.replace(/\s*(\([^)]*\)|"[^"]*")/g, '').trim() || name };
+    }
+
+    /* Libellé d'une rame résolue : les engins (« UM » à partir de deux
+       identiques), les Talgo et tronçons, puis les voitures et les wagons
+       résumés chacun par leur famille, « Voitures diverses » ou « Diffus »
+       s'il y en a plusieurs. */
+    function materiel(list) {
+        const engines = new Map(), named = new Map(), coaches = new Set(), wagons = new Set();
+        (list || []).forEach(v => {
+            if (v.coupler) return;
+            const m = material(v.src.slice(LIVREES.length));
+            if (!m) return;
+            if (m.role === 'coach') coaches.add(m.text);
+            else if (m.role === 'wagon') wagons.add(m.text);
+            else {
+                const map = m.role === 'engine' ? engines : named;
+                map.set(m.text, (map.get(m.text) || 0) + 1);
+            }
+        });
+        const parts = [];
+        [engines, named].forEach(map => map.forEach((n, text) => parts.push(n > 1 ? 'UM ' + text : text)));
+        if (coaches.size) parts.push(coaches.size > 1 ? 'Voitures diverses' : Array.from(coaches)[0]);
+        if (wagons.size) parts.push(wagons.size > 1 ? 'Diffus' : Array.from(wagons)[0]);
+        return parts.join(' + ');
+    }
+
     /* Texte d'un train : son nom, puis départ → terminus. */
     function label(cfg) {
         const parts = [];
@@ -347,6 +459,8 @@
         isHistoric: isHistoric,
         scenario: scenario,
         resolve: resolve,
+        material: material,
+        materiel: materiel,
         sources: sources,
         foregroundSrc: foregroundSrc,
         label: label,

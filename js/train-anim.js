@@ -106,10 +106,11 @@
         const Compo = window.MltcCompo;
         const cfg = Compo.scenario(circData, e.service, e.train, 0);
         const label = Compo.label(cfg);
+        const items = Compo.resolve(cfg.composition, { direction: 'L' });
         return {
             name: label ? e.service + ' · ' + label : e.service,
-            detail: cfg.detail || '',
-            items: Compo.resolve(cfg.composition, { direction: 'L' })
+            detail: Compo.materiel(items),
+            items: items
         };
     }
 
